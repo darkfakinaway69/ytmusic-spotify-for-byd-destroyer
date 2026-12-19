@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+### Changed
+
+- Shorter patch descriptions and README. The credits (Thanks and NOTICE) are unchanged.
+
 ## 1.0.0
 
 ### New

@@ -55,7 +55,7 @@ val spotifyPackageNamePatch = patch(
         default = DEFAULT_PACKAGE,
         values = mapOf(
             "$DEFAULT_PACKAGE (default, as Morphe's Clone app)" to DEFAULT_PACKAGE,
-            "com.spotify.musia (as BYD Multi Patcher)" to "com.spotify.musia",
+            "com.spotify.musia" to "com.spotify.musia",
         ),
         title = "Package name",
         description = "The new package name. Each Spotify on the head unit needs its own. Keep it starting with " +

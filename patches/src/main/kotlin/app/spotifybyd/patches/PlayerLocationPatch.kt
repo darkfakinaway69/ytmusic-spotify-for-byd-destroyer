@@ -32,7 +32,7 @@ private val locationOption = stringOption(
 val playerLocationPatch = patch(
     name = "Player location",
     description = "Puts Spotify's player and its side panel on the left of the screen (default, for left-hand-drive " +
-        "cars) or the right, chosen in this patch's options. From BYD Multi Patcher.",
+        "cars) or the right, chosen in this patch's options.",
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY)
     extendWith(EXTENSION)
