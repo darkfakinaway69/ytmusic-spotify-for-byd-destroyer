@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+### Changed
+
+- **Package name:** `app.morphe.spotify.music` is one of the choices too. Names starting with `com.spotify.` or `app.morphe.spotify.` are found by Maps' Live card (1.2.9 or newer) and the BYD Destroyer Assistant.
+
 ## 1.0.1
 
 ### Changed

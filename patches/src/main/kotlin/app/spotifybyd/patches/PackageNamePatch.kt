@@ -56,10 +56,11 @@ val spotifyPackageNamePatch = patch(
         values = mapOf(
             "$DEFAULT_PACKAGE (default, as Morphe's Clone app)" to DEFAULT_PACKAGE,
             "com.spotify.musia" to "com.spotify.musia",
+            "app.morphe.spotify.music" to "app.morphe.spotify.music",
         ),
         title = "Package name",
-        description = "The new package name. Each Spotify on the head unit needs its own. Keep it starting with " +
-            "com.spotify. so Maps' Live card finds it.",
+        description = "The new package name. Each Spotify on the head unit needs its own. Start it with " +
+            "com.spotify. or app.morphe.spotify. so Maps' Live card and the BYD Destroyer Assistant find it.",
         required = true,
     ) { it != null && VALID_PACKAGE_NAME.matches(it.trim()) }
 

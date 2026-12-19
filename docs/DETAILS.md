@@ -9,8 +9,9 @@ stay signed in).
 Morphe's own **Clone app** for this Spotify, so Clone app isn't needed: the same renaming, the same default
 (`.morphe` appended: `com.spotify.music.morphe`) and the same options. **Update permissions** (on) renames the app's
 own permissions, and **Update providers** (on) its content provider names (also those set in its strings), so it
-installs next to another Spotify. It runs last, after the other patches. Keep the name starting with `com.spotify.`
-so Maps' Live card finds it. Use it or Clone app, not both.
+installs next to another Spotify. It runs last, after the other patches. Start the name with `com.spotify.` or
+`app.morphe.spotify.` (choices: `com.spotify.music.morphe`, `com.spotify.musia`, `app.morphe.spotify.music`) so Maps'
+Live card and the BYD Destroyer Assistant find it. Use it or Clone app, not both.
 
 ## Sign-in on head units (experimental)
 
