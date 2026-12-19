@@ -17,9 +17,10 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import java.util.logging.Logger
 
-// Live card: Now playing support (Spotify): lets google-maps-automotive-for-byd-destroyer's "Live card: Now playing"
-// (in Maps) connect to Spotify's player and show its song, buttons and lyrics. YouTube Music's "Live card: Now
-// playing support" stays in the Maps patches.
+// Live card: Now playing support, for Spotify and YouTube Music: lets google-maps-automotive-for-byd-destroyer's
+// "Live card: Now playing" (in Maps) connect to the app's player and show its song, buttons and lyrics.
+// - YouTube Music: its player allowlist also accepts Maps, and the lyrics of Morphe's Third-party lyrics go into its
+//   media session's extras (youTubeMusicAllowsMaps in YouTubeMusic.kt; the extension's YouTubeMusicSupport).
 // - Spotify's player (SpotifyMediaBrowserService) answers only apps on its list, by package and certificate, each with
 //   the setup Spotify keeps for it. Spotify 9.2's list has no Google Maps, so a patched Maps (checked by the calling
 //   app's user id) connects as Waze, a navigation app on it (SpotifyPlayerAccess.kt; the extension's SpotifySupport).
@@ -32,13 +33,18 @@ private val logger = Logger.getLogger("app.spotifybyd.patches.LiveCardNowPlaying
 @Suppress("unused")
 val liveCardNowPlayingSupportPatch = patch(
     name = "Live card: Now playing support",
-    description = "Lets Google Maps Automotive show Spotify's song and lyrics on its \"Live card: Now playing\" " +
-        "(google-maps-automotive-for-byd-destroyer). Nothing else changes in Spotify.",
+    description = "Lets Google Maps Automotive show the song and lyrics of Spotify or YouTube Music on its " +
+        "\"Live card: Now playing\" (google-maps-automotive-for-byd-destroyer). Nothing else changes in the music app.",
 ) {
-    compatibleWith(COMPATIBILITY_SPOTIFY)
+    compatibleWith(COMPATIBILITY_SPOTIFY, COMPATIBILITY_YOUTUBE_MUSIC)
     extendWith(EXTENSION)
 
     execute {
+        if (!isSpotify) {
+            youTubeMusicAllowsMaps()
+            logger.info("Live card: Now playing support: YouTube Music lets Maps connect")
+            return@execute
+        }
         allowSpotifyCaller(OnGetRootFingerprint.method, SUPPORT_CLASS, "Live card: Now playing support")
         // Spotify 9.2 serves no Google Maps: Maps connects as Waze, a navigation app on its list.
         mutableClassDefBy(SUPPORT_CLASS).methods.single { it.name == "connectAs" }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+### New
+
+- **YouTube Music 9.35.54:** **Assistant autoplay** and **Live card: Now playing support** now also patch YouTube Music, moved from google-maps-automotive-for-byd-destroyer (which offered them until 1.2.8). They work the same. Each patch does the Spotify part in Spotify and the YouTube Music part in YouTube Music.
+
+### Changed
+
+- google-maps-automotive-for-byd-destroyer no longer has any Spotify or YouTube Music patch: patch both music apps from this source only.
+
 ## 1.1.0
 
 ### New

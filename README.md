@@ -1,18 +1,20 @@
 # Spotify for BYD Destroyer
 
-[Morphe](https://morphe.software) patches for **Spotify** on **BYD head units** (DiLink).
+[Morphe](https://morphe.software) patches for **Spotify** on **BYD head units** (DiLink), and the two patches
+**YouTube Music** needs for Maps' Live card and the BYD Destroyer Assistant.
 
 ## Install
 
 1. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/spotify-for-byd-destroyer`
-2. Get Spotify **9.2.14.22** as an APKM from APKMirror.
-3. Patch it with the patches below. Everything is chosen in the patches' options.
+2. Get Spotify **9.2.14.22** as an APKM, or YouTube Music **9.35.54** as an APK, from APKMirror.
+3. Patch it with the patches below. Everything is chosen in the patches' options. YouTube Music can be patched with
+   Morphe's own YouTube Music patches at the same time.
 4. **Live card: Now playing support** needs Maps patched with **Live card: Now playing** from
    [google-maps-automotive-for-byd-destroyer](https://github.com/darkfakinaway69/google-maps-automotive-for-byd-destroyer).
-   That source still offers **Assistant autoplay** and **Live card: Now playing support** for Spotify too: pick each
-   one from only one source.
 
 ## Patches
+
+**Spotify**
 
 | Patch | What it does |
 |---|---|
@@ -23,13 +25,21 @@
 | Assistant autoplay | Lets the BYD Destroyer Assistant play songs in the background, with no Spotify screen. |
 | Live card: Now playing support | Shows Spotify's song and lyrics on Maps' Live card. |
 
+**YouTube Music**
+
+| Patch | What it does |
+|---|---|
+| Assistant autoplay | Lets the BYD Destroyer Assistant play songs in the background, with no YouTube Music screen, and plays the top result of its "play from search" requests. |
+| Live card: Now playing support | Shows YouTube Music's song and lyrics (from Morphe's Third-party lyrics, when selected) on Maps' Live card. |
+
 How each patch works: [docs/DETAILS.md](docs/DETAILS.md).
 
-## App version
+## App versions
 
 | App | Package | Version | Android |
 |---|---|---|---|
 | Spotify | `com.spotify.music` | **9.2.14.22** (APKM) | 7.0 or newer |
+| YouTube Music | `com.google.android.apps.youtube.music` | **9.35.54** | 8.0 or newer |
 
 ## Notes
 
