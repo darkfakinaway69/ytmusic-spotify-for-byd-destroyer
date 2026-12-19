@@ -29,21 +29,22 @@ may still refuse a sign-in on its servers; this can't be known before trying it.
 
 ## Song on the BYD instrument cluster
 
-From BYD Multi Patcher's direct cluster relay. When Spotify's main process starts, `ClusterRelay` connects to
+When Spotify's main process starts, `ClusterRelay` connects to
 Spotify's own player (`SpotifyMediaBrowserService`), follows its media session and sends the title, the state (play,
 pause, stop) and the progress (0–100 %) to BYD's `BYDAutoInstrumentDevice`, with Spotify as the music source (18),
 as BYD's own Spotify did. Spotify's player lets in only the apps on its list; the patch lets Spotify itself in too
 (under its original name, `com.spotify.music`, also when cloned). The BYD instrument permissions are added to the
 manifest. On a head unit without BYD's instrument API, nothing
-happens. Logcat tag `SpotifyBydCluster`.
+happens. Logcat tag `SpotifyBydCluster`. (Ported from BYD Multi Patcher; see NOTICE.)
 
 ## Player location
 
-From BYD Multi Patcher's left-hand player position, chosen in the patch's **Location** option. On **Left** (the
+Chosen in the patch's **Location** option. On **Left** (the
 default), on Spotify's large-screen layout (`large_main.xml`) the empty placeholder `display_cutout_placeholder_start`
 becomes `PlayerLocation`. Before every frame it mirrors Spotify's main layout left to right and mirrors each of its
 panels back around its own centre: the player moves to the left while everything still reads left to right, and
-Spotify's own animations are unchanged. On **Right**, Spotify's own layout is left as it is.
+Spotify's own animations are unchanged. On **Right**, Spotify's own layout is left as it is. (Ported from BYD Multi Patcher; see
+NOTICE.)
 
 All the Spotify settings are chosen in Morphe Manager when patching; to change one, patch Spotify again.
 

@@ -42,8 +42,7 @@ internal object OnGetRootFingerprint : Fingerprint(
 @Suppress("unused")
 val instrumentClusterPatch = patch(
     name = "Song on the BYD instrument cluster",
-    description = "Shows the song Spotify plays, play / pause and its progress on the BYD instrument cluster. " +
-        "From BYD Multi Patcher.",
+    description = "Shows the song Spotify plays, play / pause and its progress on the BYD instrument cluster.",
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY)
     extendWith(EXTENSION)
