@@ -47,10 +47,33 @@ panels back around its own centre: the player moves to the left while everything
 Spotify's own animations are unchanged. On **Right**, Spotify's own layout is left as it is. (Ported from BYD Multi Patcher; see
 NOTICE.)
 
+## Assistant autoplay
+
+Spotify's player (`SpotifyMediaBrowserService`) lets in only the apps on its own list, each checked by package name
+and signing certificate. At the start of its `onGetRoot`, `SpotifyAutoplay.callerName` answers the BYD Destroyer
+Assistant (`com.overlay.byd.destroyer.assistant`, checked by the calling app's user id) as the Google app (Google
+Assistant), and the caller check accepts it (`SpotifyAutoplay.trusted`). The assistant then plays songs in the
+background (play from search / URI) with no Spotify screen. Spotify is also allowed to see the assistant (Android 11+
+package visibility). The class keeps its old name, `app.mapsvoice.extension.assistant.SpotifyAutoplay`: the assistant
+looks it up to know the patch is there. Logcat tag `AssistantAutoplay`.
+
+## Live card: Now playing support
+
+For **Live card: Now playing** in Maps (google-maps-automotive-for-byd-destroyer). The same way as Assistant autoplay,
+a patched Maps (`*.android.apps.maps`, `*.android.apps.maps.automotive` or Google's own name) is let into Spotify's
+player as Waze, a navigation app on Spotify 9.2's list (it has no Google Maps). Lyrics: once Maps has connected,
+`SpotifyLyrics` asks Spotify's own lyrics service (`color-lyrics/v3/track/{trackId}`, made the way Spotify makes it)
+for the song playing and puts the lines and the line being sung into the extras of Spotify's media session, under the
+`app.mapsvoice.nowplaying.*` keys Maps reads. Logcat tag `MapsNowPlaying`.
+
+Both patches were in google-maps-automotive-for-byd-destroyer until its 1.2.9 (still there for now).
+
 All the Spotify settings are chosen in Morphe Manager when patching; to change one, patch Spotify again.
 
 ## Code layout (developer)
 
 - Patches: `patches/src/main/kotlin/app/spotifybyd/patches/`.
 - The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`cluster/`: Song on
-  the BYD instrument cluster, `layout/`: Player location). Sign-in on head units and Package name add no code.
+  the BYD instrument cluster, `layout/`: Player location, `livecard/`: Live card: Now playing support), and
+  `extensions/extension/src/main/java/app/mapsvoice/extension/assistant/SpotifyAutoplay.java` (Assistant autoplay;
+  old package kept, see above). Sign-in on head units and Package name add no code.
