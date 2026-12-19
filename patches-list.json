@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "patches": [
     {
       "name": "Package name",
@@ -39,7 +39,7 @@
           "default": "com.spotify.music.morphe",
           "values": {
             "com.spotify.music.morphe (default, as Morphe's Clone app)": "com.spotify.music.morphe",
-            "com.spotify.musia (as BYD Multi Patcher)": "com.spotify.musia"
+            "com.spotify.musia": "com.spotify.musia"
           }
         },
         {
@@ -64,7 +64,7 @@
     },
     {
       "name": "Player location",
-      "description": "Puts Spotify's player and its side panel on the left of the screen (default, for left-hand-drive cars) or the right, chosen in this patch's options. From BYD Multi Patcher.",
+      "description": "Puts Spotify's player and its side panel on the left of the screen (default, for left-hand-drive cars) or the right, chosen in this patch's options.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -154,7 +154,7 @@
     },
     {
       "name": "Song on the BYD instrument cluster",
-      "description": "Shows the song Spotify plays, play / pause and its progress on the BYD instrument cluster. From BYD Multi Patcher.",
+      "description": "Shows the song Spotify plays, play / pause and its progress on the BYD instrument cluster.",
       "default": true,
       "category": null,
       "compatiblePackages": [
