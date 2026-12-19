@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "patches": [
     {
       "name": "Package name",
@@ -33,13 +33,14 @@
         {
           "key": "packageName",
           "title": "Package name",
-          "description": "The new package name. Each Spotify on the head unit needs its own. Keep it starting with com.spotify. so Maps' Live card finds it.",
+          "description": "The new package name. Each Spotify on the head unit needs its own. Start it with com.spotify. or app.morphe.spotify. so Maps' Live card and the BYD Destroyer Assistant find it.",
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
           "default": "com.spotify.music.morphe",
           "values": {
             "com.spotify.music.morphe (default, as Morphe's Clone app)": "com.spotify.music.morphe",
-            "com.spotify.musia": "com.spotify.musia"
+            "com.spotify.musia": "com.spotify.musia",
+            "app.morphe.spotify.music": "app.morphe.spotify.music"
           }
         },
         {
