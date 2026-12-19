@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+### New
+
+- **Assistant autoplay** and **Live card: Now playing support** for Spotify, from google-maps-automotive-for-byd-destroyer (1.2.9), so Spotify can be patched from this source alone. They work the same. google-maps-automotive-for-byd-destroyer still offers them for now: pick each one from only one source.
+
 ## 1.0.2
 
 ### Changed
