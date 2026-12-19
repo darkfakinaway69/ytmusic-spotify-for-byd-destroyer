@@ -1,6 +1,7 @@
 # How the patches work
 
-All for Spotify **9.2.14.22** (`com.spotify.music`, APKMirror's APKM). Everything is chosen in Morphe Manager when
+For Spotify **9.2.14.22** (`com.spotify.music`, APKMirror's APKM); Assistant autoplay and Live card: Now playing
+support also for YouTube Music **9.35.54**. Everything is chosen in Morphe Manager when
 patching; to change something, patch Spotify again with the same package name (it installs over the old one, and you
 stay signed in).
 
@@ -57,6 +58,16 @@ background (play from search / URI) with no Spotify screen. Spotify is also allo
 package visibility). The class keeps its old name, `app.mapsvoice.extension.assistant.SpotifyAutoplay`: the assistant
 looks it up to know the patch is there. Logcat tag `AssistantAutoplay`.
 
+**YouTube Music.** Apps ask a music app to play something with a "play from search" request; YouTube Music plays the
+song itself only for Google's own apps and opens the search for every other app.
+- Background play (main way): YouTube Music's player allowlist (`AllowlistManager.isAllowlistedForMediaBrowser`) also
+  accepts the BYD Destroyer Assistant (`AssistantAutoplay.allowCaller`), so it connects to the player and asks for the
+  song directly. Nothing opens on screen.
+- Backup: for a "play from search" request with the assistant's `AUTOPLAY` extra (or every request, with the
+  **Every request** option), the patch plays the top result from inside YouTube Music, skips the search page, and with
+  `BACKGROUND` moves YouTube Music's screen to the back once the song plays.
+- The class keeps its old name, `app.mapsvoice.extension.AssistantAutoplay`, for the same reason.
+
 ## Live card: Now playing support
 
 For **Live card: Now playing** in Maps (google-maps-automotive-for-byd-destroyer). The same way as Assistant autoplay,
@@ -66,7 +77,13 @@ player as Waze, a navigation app on Spotify 9.2's list (it has no Google Maps). 
 for the song playing and puts the lines and the line being sung into the extras of Spotify's media session, under the
 `app.mapsvoice.nowplaying.*` keys Maps reads. Logcat tag `MapsNowPlaying`.
 
-Both patches were in google-maps-automotive-for-byd-destroyer until its 1.2.9 (still there for now).
+**YouTube Music.** Its player allowlist (`AllowlistManager.isAllowlistedForMediaBrowser`) also accepts the patched Maps
+(`YouTubeMusicSupport.allowCaller`): Google's Maps is on it by Google's signature, which a patched Maps no longer has.
+Once Maps connects, the lyrics Morphe's Third-party lyrics found and the line being sung go into YouTube Music's media
+session's extras, under the same keys, about five times a second while a song plays.
+
+Each patch finds which app it is patching by Spotify's player (`OnGetRootFingerprint`). Both were in
+google-maps-automotive-for-byd-destroyer until its 1.2.8.
 
 All the Spotify settings are chosen in Morphe Manager when patching; to change one, patch Spotify again.
 
@@ -74,6 +91,7 @@ All the Spotify settings are chosen in Morphe Manager when patching; to change o
 
 - Patches: `patches/src/main/kotlin/app/spotifybyd/patches/`.
 - The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`cluster/`: Song on
-  the BYD instrument cluster, `layout/`: Player location, `livecard/`: Live card: Now playing support), and
-  `extensions/extension/src/main/java/app/mapsvoice/extension/assistant/SpotifyAutoplay.java` (Assistant autoplay;
-  old package kept, see above). Sign-in on head units and Package name add no code.
+  the BYD instrument cluster, `layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
+  and in `extensions/extension/src/main/java/app/mapsvoice/extension/`: `assistant/SpotifyAutoplay.java` and
+  `AssistantAutoplay.java` (Assistant autoplay; old names kept, see above). YouTube Music's patch code:
+  `patches/src/main/kotlin/app/spotifybyd/patches/YouTubeMusic.kt`. Sign-in on head units and Package name add no code.
