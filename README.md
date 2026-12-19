@@ -5,7 +5,7 @@
 
 ## Install
 
-1. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/spotify-for-byd-destroyer`
+1. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer`
 2. Get Spotify **9.2.14.22** as an APKM, or YouTube Music **9.35.54** as an APK, from APKMirror.
 3. Patch it with the patches below. Everything is chosen in the patches' options. YouTube Music can be patched with
    Morphe's own YouTube Music patches at the same time.

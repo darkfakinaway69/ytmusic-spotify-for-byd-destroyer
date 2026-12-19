@@ -16,10 +16,10 @@ patches {
     about {
         name = "Spotify for BYD Destroyer"
         description = "Morphe patches for Spotify on BYD head units"
-        source = "git@github.com:darkfakinaway69/spotify-for-byd-destroyer.git"
+        source = "git@github.com:darkfakinaway69/ytmusic-spotify-for-byd-destroyer.git"
         author = "darkfakinaway69"
-        contact = "https://github.com/darkfakinaway69/spotify-for-byd-destroyer/issues"
-        website = "https://github.com/darkfakinaway69/spotify-for-byd-destroyer"
+        contact = "https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer/issues"
+        website = "https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer"
         license = "GPLv3"
     }
 }
