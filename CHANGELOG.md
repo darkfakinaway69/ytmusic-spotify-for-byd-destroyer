@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.4
+
+### Fixed
+
+- **Song on the BYD instrument cluster:** the song shows on the BYD Destroyer 05's cluster. The relay no longer sets the cluster's music source to Spotify (source 18), which that cluster doesn't know: it hid the whole music line. The song now shows under the source set last (such as the radio's icon). The patch's new **Set the music source** option (off) sends source 18 again, for clusters that show it. Patch Spotify again.
+
 ## 1.3.3
 
 ### Fixed
