@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3
+
+### Fixed
+
+- **Song on the BYD instrument cluster:** Spotify 9.2 gives its own player no connection to itself, so the cluster relay was refused every 3 seconds and the cluster showed nothing. The relay now connects as Waze, an app on Spotify's list (as Maps' Live card does). After a refusal it waits longer each time (up to a minute) instead of retrying every 3 seconds. Patch Spotify again.
+
 ## 1.3.2
 
 ### Fixed
