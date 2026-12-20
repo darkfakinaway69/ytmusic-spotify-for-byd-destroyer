@@ -3,8 +3,10 @@ package app.spotifybyd.extension.cluster;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.media.MediaMetadata;
 import android.media.browse.MediaBrowser;
 import android.media.session.MediaController;
@@ -18,13 +20,14 @@ import android.util.Log;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
- * "Song on the BYD instrument cluster": shows the song Spotify plays, its state and its progress on the BYD instrument
- * cluster. Ported from BYD Multi Patcher's direct cluster relay (MIT, see NOTICE), which found BYD's API and values.
+ * "Song on the BYD instrument cluster": shows the song Spotify or YouTube Music plays, its state and its progress on
+ * the BYD instrument cluster. Ported from BYD Multi Patcher's direct cluster relay (MIT, see NOTICE), which found BYD's API and values.
  * <p>
- * Runs in Spotify's own process: it connects to Spotify's own player (SpotifyMediaBrowserService), follows its media
- * session, and sends the title, play / pause / stop and the progress (0-100 %) to BYD's
+ * Runs in the music app's own process: it connects to the app's own player (Spotify's SpotifyMediaBrowserService,
+ * YouTube Music's MusicBrowserService, found as the app's media browser service), follows its media session, and sends the title, play / pause / stop and the progress (0-100 %) to BYD's
  * BYDAutoInstrumentDevice, as BYD's own Spotify did (music source 18). Nothing is sent outside the car.
  * <p>
  * Logcat tag: {@code SpotifyBydCluster}.
@@ -36,7 +39,6 @@ public final class ClusterRelay {
     private static final String OEM_PACKAGE = "com.byd.data.collect";
     private static final long CONNECT_RETRY_MS = 3_000L;
     private static final long PROGRESS_TICK_MS = 1_000L;
-    private static final int BYD_MUSIC_SOURCE_SPOTIFY = 18;
     private static final int BYD_MUSIC_PLAY = 1, BYD_MUSIC_PAUSE = 2, BYD_MUSIC_STOP = 3;
 
     private static ClusterRelay instance;
@@ -129,12 +131,52 @@ public final class ClusterRelay {
         }
     }
 
+    /** Spotify's SpotifyMediaBrowserService, else the app's own media browser service (YouTube Music's). */
+    private ComponentName playerService() {
+        String self = context.getPackageName();
+        try {
+            Class.forName(SERVICE, false, context.getClassLoader());
+            return new ComponentName(self, SERVICE);
+        } catch (Throwable ignored) {
+        }
+        try {
+            Intent intent = new Intent("android.media.browse.MediaBrowserService").setPackage(self);
+            List<ResolveInfo> services = context.getPackageManager().queryIntentServices(intent, 0);
+            if (services != null) {
+                for (ResolveInfo r : services) {
+                    if (r.serviceInfo != null) return new ComponentName(self, r.serviceInfo.name);
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Could not find the player", t);
+        }
+        return null;
+    }
+
+    /**
+     * Injection point (YouTube Music): the start of its player allowlist check. True for the app itself (this relay).
+     * [caller]'s toString() is the calling package's name.
+     */
+    public static boolean allowCaller(Object caller) {
+        try {
+            ClusterRelay relay = instance;
+            return caller != null && relay != null && relay.context.getPackageName().equals(caller.toString());
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private void connect() {
         handler.removeCallbacksAndMessages(null);
         drop();
         final int current = ++generation;
         final MediaBrowser[] holder = new MediaBrowser[1];
-        holder[0] = new MediaBrowser(context, new ComponentName(context.getPackageName(), SERVICE),
+        ComponentName service = playerService();
+        if (service == null) {
+            Log.w(TAG, "No player (media browser service) in " + context.getPackageName());
+            return;
+        }
+        holder[0] = new MediaBrowser(context, service,
                 new MediaBrowser.ConnectionCallback() {
                     @Override
                     public void onConnected() {
@@ -303,17 +345,18 @@ public final class ClusterRelay {
     }
 
     /**
-     * Whether to set the cluster's music source to Spotify (18) first. Off by default: some clusters (BYD Destroyer 05)
-     * don't know source 18 and hide the music line; without it they show the song under the source last set (the
-     * radio's). The patch's "Set the music source" option returns true here.
+     * The music source to set on the cluster first (BYD's MUSIC_SOURCE_* numbers, 1-26), or 0 to set none. 0 by default:
+     * some clusters (BYD Destroyer 05) hide the music line for Spotify's own source (18); with none set they show the
+     * song under the source set last (the radio's). The patch's "Music source" option returns its number here.
      */
-    private static boolean sendsSource() {
-        return false;
+    private static int musicSource() {
+        return 0;
     }
 
     private void sendSource() {
-        if (sourceSent || !sendsSource()) return;
-        if (call("sendMusicSource", new Class<?>[]{int.class}, BYD_MUSIC_SOURCE_SPOTIFY) != null) sourceSent = true;
+        int source = musicSource();
+        if (sourceSent || source <= 0) return;
+        if (call("sendMusicSource", new Class<?>[]{int.class}, source) != null) sourceSent = true;
     }
 
     private Integer call(String name, Class<?>[] types, Object... args) {
