@@ -79,6 +79,11 @@ public final class SpotifySupport {
         return connectAs();
     }
 
+    /** {@link #commandName(String, int)} for a package name Android reported (no user id to check). */
+    public static String commandName(String name) {
+        return isPatchedMaps(name) ? connectAs() : name;
+    }
+
     /**
      * Injection point: the start of Spotify's caller check (user id, package). True for a patched Maps asking as
      * Google Maps or {@link #connectAs()} (see {@link #callerName}), renamed or not, which can't pass Google's certificate check; Spotify

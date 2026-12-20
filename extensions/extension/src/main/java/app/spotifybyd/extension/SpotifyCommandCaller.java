@@ -17,6 +17,19 @@ public final class SpotifyCommandCaller {
     private SpotifyCommandCaller() {
     }
 
+    /**
+     * The same for Spotify's older player session (SpotifyMediaBrowserService, the one apps connecting to its
+     * MediaBrowserService use): called with the controller's package name as Android reports it, which no app can fake.
+     */
+    public static String legacyPackageName(String name) {
+        try {
+            name = SpotifyAutoplay.commandName(name);
+            name = SpotifySupport.commandName(name);
+        } catch (Throwable ignored) {
+        }
+        return name;
+    }
+
     /** The name Spotify uses for this controller (androidx.media3.session.legacy.MediaSessionManager.RemoteUserInfo). */
     public static String packageName(Object remoteUserInfo) {
         String name;
