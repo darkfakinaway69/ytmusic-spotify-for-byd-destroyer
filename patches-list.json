@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "patches": [
     {
       "name": "Android 10 support",
@@ -378,7 +378,17 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "sendMusicSource",
+          "title": "Set the music source",
+          "description": "Also tell the cluster the music source is Spotify (BYD's source 18). Off: the song shows under the source set last (such as the radio's); some clusters, like the BYD Destroyer 05's, hide the music line for source 18.",
+          "required": false,
+          "type": "boolean (Kotlin reflection is not available)",
+          "default": false,
+          "values": null
+        }
+      ]
     }
   ]
 }
