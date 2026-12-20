@@ -1,4 +1,4 @@
-rootProject.name = "spotify-for-byd-destroyer"
+rootProject.name = "ytmusic-spotify-for-byd-destroyer"
 
 pluginManagement {
     repositories {

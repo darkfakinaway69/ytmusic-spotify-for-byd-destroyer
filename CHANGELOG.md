@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+### Changed
+
+- The patch source is now called **YouTube Music & Spotify for BYD Destroyer** (the repository was renamed to ytmusic-spotify-for-byd-destroyer). If Morphe Manager still lists the old `spotify-for-byd-destroyer` link, remove it and keep the new one. The patches are unchanged.
+
 ## 1.2.0
 
 ### New
