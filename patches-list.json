@@ -1,7 +1,36 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "patches": [
+    {
+      "name": "Android 10 support",
+      "description": "Lets YouTube Music (Android Automotive) run on Android 10 (BYD DiLink 3) and up. It calls Android 11 and 12 features without checking; on Android 10 each gets a replacement. Newer Android is unchanged.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.youtube.music",
+          "name": "YouTube Music (Android Automotive)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.29.23-CAR_RELEASE",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Assistant autoplay",
       "description": "Lets the BYD Destroyer Assistant play songs in the background, like Google Assistant (no Spotify or YouTube Music screen). In YouTube Music it also plays the top result for its (or, optionally, any app's) play-from-search requests instead of only showing the search results.",
@@ -111,6 +140,49 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "MicroG-RE support",
+      "description": "Lets YouTube Music (Android Automotive) run without Google Play services, using MicroG-RE (app.revanced.android.gms) for sign-in. Renames the app (app.morphe.android.apps.youtube.music.automotive by default) and gives its sign-in screen an app icon. MicroG-RE must be installed.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.apps.youtube.music",
+          "name": "YouTube Music (Android Automotive)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF0000",
+          "signatures": [
+            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.29.23-CAR_RELEASE",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "packageName",
+          "title": "Package name",
+          "description": "The default installs next to stock and Morphe-patched phone YouTube Music. app.morphe.android.apps.youtube.music replaces Morphe's phone YouTube Music: uninstall that first (its version is higher). The original name replaces Google's YouTube Music; uninstall it first.",
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "app.morphe.android.apps.youtube.music.automotive",
+          "values": {
+            "app.morphe.android.apps.youtube.music.automotive (default, next to phone YouTube Music)": "app.morphe.android.apps.youtube.music.automotive",
+            "app.morphe.android.apps.youtube.music (replaces Morphe's phone YouTube Music)": "app.morphe.android.apps.youtube.music",
+            "com.google.android.apps.youtube.music (original)": "com.google.android.apps.youtube.music"
+          }
+        }
+      ]
     },
     {
       "name": "Package name",
