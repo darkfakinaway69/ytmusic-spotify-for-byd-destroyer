@@ -29,16 +29,23 @@ internal const val PATCHED_YTM_CAR_PACKAGE = "app.morphe.android.apps.youtube.mu
 internal const val YTM_CAR_SUPPORT = "Lapp/spotifybyd/extension/ytmcar/YtmCarSupport;"
 
 /**
- * YouTube Music (Android Automotive) 9.29.23-CAR_RELEASE, as APKMirror's APKM. Same package and Google certificate as
- * the phone app, which the other YouTube Music patches here are for.
+ * YouTube Music (Android Automotive): 9.50.21-CAR_RELEASE (APK, 64-bit ARM only, Android 11+) and 9.29.23-CAR_RELEASE
+ * (APKMirror's APKM, 32-bit ARM, Android 12L+). Same package as the phone app, which the other YouTube Music patches
+ * here are for. The two builds are signed with different Google certificates.
  */
 internal val COMPATIBILITY_YOUTUBE_MUSIC_CAR = Compatibility(
     name = "YouTube Music (Android Automotive)",
     packageName = YTM_PACKAGE,
     apkFileType = ApkFileType.APKM,
     appIconColor = 0xFF0000,
-    signatures = setOf("6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1"),
-    targets = listOf(AppTarget(version = "9.29.23-CAR_RELEASE", minSdk = 32)),
+    signatures = setOf(
+        "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
+        "a0e1390655cbdc4a77fc0e509fbc0e806ba44f93c52d6362c2ec17bf97c46797",
+    ),
+    targets = listOf(
+        AppTarget(version = "9.50.21-CAR_RELEASE", minSdk = 30),
+        AppTarget(version = "9.29.23-CAR_RELEASE", minSdk = 32),
+    ),
 )
 
 /** Code of any patch bundle's extension, which these patches leave alone. */

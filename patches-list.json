@@ -15,10 +15,18 @@
           "apkFileType": "APKM",
           "appIconColor": "#FF0000",
           "signatures": [
-            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1"
+            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
+            "a0e1390655cbdc4a77fc0e509fbc0e806ba44f93c52d6362c2ec17bf97c46797"
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "9.50.21-CAR_RELEASE",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 30,
+              "description": null
+            },
             {
               "version": "9.29.23-CAR_RELEASE",
               "versionCodes": null,
@@ -154,10 +162,18 @@
           "apkFileType": "APKM",
           "appIconColor": "#FF0000",
           "signatures": [
-            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1"
+            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
+            "a0e1390655cbdc4a77fc0e509fbc0e806ba44f93c52d6362c2ec17bf97c46797"
           ],
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "9.50.21-CAR_RELEASE",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 30,
+              "description": null
+            },
             {
               "version": "9.29.23-CAR_RELEASE",
               "versionCodes": null,

@@ -13,6 +13,12 @@ import android.os.Build;
 public final class Api {
     private Api() {}
 
+    /** android.view.accessibility.AccessibilityEvent(...), API 30. */
+    public static android.view.accessibility.AccessibilityEvent AccessibilityEvent_new(int a0) {
+        if (Build.VERSION.SDK_INT >= 30) return new android.view.accessibility.AccessibilityEvent(a0);
+        return android.view.accessibility.AccessibilityEvent.obtain(a0);
+    }
+
     /** android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_DRAG_CANCEL, API 32. */
     public static android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction AccessibilityNodeInfo_AccessibilityAction_get_ACTION_DRAG_CANCEL() {
         if (Build.VERSION.SDK_INT >= 32) return android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_DRAG_CANCEL;
@@ -75,6 +81,12 @@ public final class Api {
             self.setProcessStateSummary(a0);
             return;
         }
+    }
+
+    /** android.app.Activity.getDisplay, API 30. */
+    public static android.view.Display Activity_getDisplay(android.app.Activity self) {
+        if (Build.VERSION.SDK_INT >= 30) return self.getDisplay();
+        return Fallbacks.display(self);
     }
 
     /** android.app.Activity.onPictureInPictureUiStateChanged, API 31. */

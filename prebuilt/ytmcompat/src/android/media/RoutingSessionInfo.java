@@ -7,5 +7,6 @@ package android.media;
 @SuppressWarnings({"unused", "deprecation"})
 public class RoutingSessionInfo {
     public int getTransferReason() { return 0; }
+    public java.lang.CharSequence getName() { return null; }
     public RoutingSessionInfo() {}
 }

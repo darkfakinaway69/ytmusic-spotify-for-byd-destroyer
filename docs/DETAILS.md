@@ -110,7 +110,7 @@ package and YouTube Music's signature (as Morphe's YouTube Music patch does). Th
 
 **Android 10 support** (`ytmcar/Android10SupportPatch.kt`): minSdk 32 → 29 and Cronet telemetry off. Calls to Android
 11/12 members go through shims in `extensions/ytmcompat.mpe` (real call on new Android, a replacement on Android 10), and
-classes Android 10 lacks get stand-ins. Built from `prebuilt/ytmcompat` (`tools/` regenerates it for a new version:
-apiscan.py → members.py → Gen.java, then `build.sh`). AndroidX media's VolumeProvider super call uses the Android 5
+classes Android 10 lacks get stand-ins. Built from `prebuilt/ytmcompat` (`tools/members-ytm.tsv` = what 9.29.23 and
+9.50.21 use; for a new version add members.py's list for it, then Gen.java and `build.sh`). AndroidX media's VolumeProvider super call uses the Android 5
 constructor. Checked on the patched APK: no unguarded Android 11/12 call is left in app code; resources use nothing newer
 than Android 10.
