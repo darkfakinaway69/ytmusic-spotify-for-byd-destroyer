@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.3.5",
+  "version": "1.4.0",
   "patches": [
     {
       "name": "Android 10 support",
@@ -348,73 +348,6 @@
           "type": "boolean (Kotlin reflection is not available)",
           "default": true,
           "values": null
-        }
-      ]
-    },
-    {
-      "name": "Song on the BYD instrument cluster",
-      "description": "Shows the song Spotify or YouTube Music plays, play / pause and its progress on the BYD instrument cluster.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.spotify.music",
-          "name": "Spotify",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#1DB954",
-          "signatures": [
-            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "9.2.14.22",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 24,
-              "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.google.android.apps.youtube.music",
-          "name": "YouTube Music",
-          "description": null,
-          "apkFileType": "APK_REQUIRED",
-          "appIconColor": "#FF0000",
-          "signatures": [
-            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
-            "a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "9.35.54",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "musicSource",
-          "title": "Music source",
-          "description": "The music source the cluster is told first (BYD's numbers, 1-26). None: the song shows under the source set last; the BYD Destroyer 05's cluster hides the music line for Spotify (18). If the cluster shows nothing when no other source was set, try Other third-party music app (26).",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "0",
-          "values": {
-            "None (show under the source set last, such as the radio's)": "0",
-            "Spotify (18)": "18",
-            "Other third-party music app (26)": "26",
-            "Others (11)": "11",
-            "FM radio (7)": "7",
-            "Local music (1)": "1"
-          }
         }
       ]
     }
