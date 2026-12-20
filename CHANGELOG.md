@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+### New
+
+- **YouTube Music (Android Automotive) 9.29.23-CAR_RELEASE:** **MicroG-RE support** (runs without Google Play services; installs as `app.morphe.android.apps.youtube.music.automotive` next to phone YouTube Music; its sign-in screen gets an app icon, "YouTube Music sign-in") and **Android 10 support** (runs on Android 10, BYD DiLink 3). Ported from google-maps-automotive-for-byd-destroyer's patches of the same names.
+
 ## 1.2.1
 
 ### Changed
