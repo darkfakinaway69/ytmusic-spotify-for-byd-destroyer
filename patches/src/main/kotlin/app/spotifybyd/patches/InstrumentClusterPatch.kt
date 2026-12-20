@@ -6,6 +6,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.string
@@ -39,6 +40,15 @@ internal object OnGetRootFingerprint : Fingerprint(
     ),
 )
 
+private val sendSourceOption = booleanOption(
+    key = "sendMusicSource",
+    default = false,
+    title = "Set the music source",
+    description = "Also tell the cluster the music source is Spotify (BYD's source 18). Off: the song shows under the " +
+        "source set last (such as the radio's); some clusters, like the BYD Destroyer 05's, hide the music line for " +
+        "source 18.",
+)
+
 @Suppress("unused")
 val instrumentClusterPatch = patch(
     name = "Song on the BYD instrument cluster",
@@ -46,8 +56,13 @@ val instrumentClusterPatch = patch(
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY)
     extendWith(EXTENSION)
+    sendSourceOption()
 
     execute {
+        if (sendSourceOption.value == true) {
+            mutableClassDefBy(RELAY).methods.single { it.name == "sendsSource" }
+                .addInstructions(0, "const/4 v0, 0x1\nreturn v0")
+        }
         // The caller check: (user id, package) boolean of onGetRoot's class.
         val root = OnGetRootFingerprint.method
         fun isCheck(ref: MethodReference) = ref.definingClass == root.definingClass && ref.returnType == "Z" &&

@@ -302,8 +302,17 @@ public final class ClusterRelay {
         }
     }
 
+    /**
+     * Whether to set the cluster's music source to Spotify (18) first. Off by default: some clusters (BYD Destroyer 05)
+     * don't know source 18 and hide the music line; without it they show the song under the source last set (the
+     * radio's). The patch's "Set the music source" option returns true here.
+     */
+    private static boolean sendsSource() {
+        return false;
+    }
+
     private void sendSource() {
-        if (sourceSent) return;
+        if (sourceSent || !sendsSource()) return;
         if (call("sendMusicSource", new Class<?>[]{int.class}, BYD_MUSIC_SOURCE_SPOTIFY) != null) sourceSent = true;
     }
 
