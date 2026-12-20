@@ -96,13 +96,15 @@ public final class ClusterRelay {
     }
 
     /**
-     * Injection point: the start of Spotify's onGetRoot (package, user id). Spotify serves only the apps on its list,
-     * itself as com.spotify.music; a cloned Spotify (Morphe's Clone app) has another name, so Spotify itself (this
-     * relay) asks under the original name.
+     * Injection point: the start of Spotify's onGetRoot (package, user id). Spotify serves only the apps on its list.
+     * Spotify 9.2 gives no player root to itself (com.spotify.music), so Spotify itself (this relay) asks as Waze, a
+     * navigation app on the list (as Maps' Live card does), which only reads the song and its state.
      */
     public static String callerName(String name, int uid) {
-        return uid == Process.myUid() ? "com.spotify.music" : name;
+        return uid == Process.myUid() ? CONNECT_AS : name;
     }
+
+    private static final String CONNECT_AS = "com.waze";
 
     /**
      * Injection point: the start of Spotify's player caller check (user id, package). True for Spotify itself (this
@@ -141,6 +143,7 @@ public final class ClusterRelay {
                             controller = new MediaController(context, holder[0].getSessionToken());
                             controller.registerCallback(callback, handler);
                             Log.i(TAG, "Connected to Spotify's player");
+                            failures = 0;
                             handler.removeCallbacks(tick);
                             handler.post(tick);
                         } catch (Throwable t) {
@@ -170,11 +173,16 @@ public final class ClusterRelay {
         }
     }
 
+    private int failures;
+
     private void reconnectLater() {
         generation++;
         handler.removeCallbacksAndMessages(null);
         drop();
-        handler.postDelayed(this::connect, CONNECT_RETRY_MS);
+        // 3 s, then longer after each failure in a row (up to a minute), so a refusing player isn't asked every 3 s.
+        long delay = Math.min(CONNECT_RETRY_MS << Math.min(failures, 5), 60_000L);
+        failures++;
+        handler.postDelayed(this::connect, delay);
     }
 
     private void drop() {
