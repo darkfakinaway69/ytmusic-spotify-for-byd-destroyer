@@ -129,7 +129,7 @@ internal fun youTubeMusicAutoplay(everyRequest: Boolean) {
 internal fun youTubeMusicAllowsMaps() = allowYouTubeMusicCaller(YOUTUBE_MUSIC_SUPPORT_CLASS)
 
 /** YouTube Music's player allowlist also accepts the apps [extensionClass].allowCaller(caller) lets in. p1 = the caller. */
-private fun allowYouTubeMusicCaller(extensionClass: String) {
+internal fun allowYouTubeMusicCaller(extensionClass: String) {
     MediaBrowserAllowlistFingerprint.method.apply {
         addInstructionsAtControlFlowLabel(
             0,

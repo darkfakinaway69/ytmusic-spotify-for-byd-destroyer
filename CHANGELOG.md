@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.5
+
+### New
+
+- **YouTube Music 9.35.54: Song on the BYD instrument cluster:** the song YouTube Music plays, play / pause and its progress on the BYD instrument cluster, the same as for Spotify. The relay connects to YouTube Music's own player (its player allowlist also lets YouTube Music itself in). Its music source is none by default: the song shows under the source set last (such as the radio's).
+
+### Changed
+
+- **Song on the BYD instrument cluster:** **Set the music source** is now **Music source**, a choice of BYD's source numbers (read from the head unit's own BYD code): None (default, as in 1.3.4), Spotify (18), Other third-party music app (26), Others (11), FM radio (7), Local music (1). If the cluster shows nothing when no other source was set first, try 26.
+
 ## 1.3.4
 
 ### Fixed

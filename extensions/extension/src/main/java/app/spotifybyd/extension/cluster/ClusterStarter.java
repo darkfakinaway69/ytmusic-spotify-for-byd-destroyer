@@ -7,7 +7,7 @@ import android.database.Cursor;
 import android.net.Uri;
 
 /**
- * Starts the instrument cluster relay when Spotify's main process starts (Android creates content providers then).
+ * Starts the instrument cluster relay when the music app's (Spotify's or YouTube Music's) main process starts (Android creates content providers then).
  * Provides no data.
  */
 public final class ClusterStarter extends ContentProvider {
