@@ -27,6 +27,7 @@ val assistantAutoplayPatch = patch(
             return@execute
         }
         allowSpotifyCaller(OnGetRootFingerprint.method, EXTENSION_CLASS, "Assistant autoplay")
+        renameSpotifyCommandCaller("Assistant autoplay")
         spotifySees("com.overlay.byd.destroyer.assistant")
     }
 }

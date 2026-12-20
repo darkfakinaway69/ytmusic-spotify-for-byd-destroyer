@@ -70,6 +70,16 @@ public final class SpotifySupport {
     }
 
     /**
+     * The name Spotify sends this app's commands under (SpotifyCommandCaller): {@link #connectAs()} for a patched
+     * Maps, as it connected (see {@link #callerName}), so the card's buttons reach its session; every other app keeps
+     * its own name.
+     */
+    public static String commandName(String name, int uid) {
+        if (!isPatchedMaps(name) || !uidIsMaps(uid)) return name;
+        return connectAs();
+    }
+
+    /**
      * Injection point: the start of Spotify's caller check (user id, package). True for a patched Maps asking as
      * Google Maps or {@link #connectAs()} (see {@link #callerName}), renamed or not, which can't pass Google's certificate check; Spotify
      * checks the rest.

@@ -23,17 +23,26 @@ public final class SpotifyAutoplay {
     private static final String ASSISTANT = "com.overlay.byd.destroyer.assistant";
     private static final String GOOGLE_APP = "com.google.android.googlequicksearchbox";
 
+    private static volatile boolean loggedCommands;
+    private static volatile int assistantUid = -1;
+
     private SpotifyAutoplay() {
     }
 
     /** Whether the app with this user id is the BYD Destroyer Assistant. */
     private static boolean uidIsAssistant(int uid) {
+        if (uid == assistantUid) return true;
         try {
             Context context = context();
             if (context == null) return false;
             String[] packages = context.getPackageManager().getPackagesForUid(uid);
             if (packages == null) return false;
-            for (String p : packages) if (ASSISTANT.equals(p)) return true;
+            for (String p : packages) {
+                if (ASSISTANT.equals(p)) {
+                    assistantUid = uid;
+                    return true;
+                }
+            }
         } catch (Throwable t) {
             Log.w(TAG, "Spotify: could not check the calling app", t);
         }
@@ -53,6 +62,19 @@ public final class SpotifyAutoplay {
         Log.w(TAG, "Spotify: " + name + " asked to connect, but user id " + uid + " isn't the BYD Destroyer Assistant"
                 + " (or Spotify can't see it)");
         return name;
+    }
+
+    /**
+     * The name Spotify sends this app's commands under (SpotifyCommandCaller): the Google app for the BYD Destroyer
+     * Assistant, as it connected (see {@link #callerName}); every other app keeps its own name.
+     */
+    public static String commandName(String name, int uid) {
+        if (!ASSISTANT.equals(name) || !uidIsAssistant(uid)) return name;
+        if (!loggedCommands) {
+            loggedCommands = true;
+            Log.i(TAG, "Spotify: the BYD Destroyer Assistant's commands go to its Google Assistant session");
+        }
+        return GOOGLE_APP;
     }
 
     /**

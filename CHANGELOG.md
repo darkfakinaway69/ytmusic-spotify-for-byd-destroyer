@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1
+
+### Fixed
+
+- **Assistant autoplay (Spotify):** songs asked for in BYD Destroyer Assistant now play. Spotify let the assistant connect as Google Assistant but sent its commands (play from search, play, pause) to a session under the assistant's real name, which doesn't exist, and dropped them without a word: the assistant searched, nothing played, and it fell back to opening Spotify's search. The commands now go to the session it connected with. Patch Spotify again.
+- **Live card: Now playing support (Spotify):** the same fix for the card's buttons in Maps (Maps' commands go to its Waze session).
+
 ## 1.3.0
 
 ### New

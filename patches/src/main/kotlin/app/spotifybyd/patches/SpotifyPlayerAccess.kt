@@ -1,16 +1,20 @@
 package app.spotifybyd.patches
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.string
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -72,4 +76,44 @@ internal fun allowSpotifyCaller(root: MutableMethod, extensionClass: String, pat
             ExternalLabel("check", getInstruction(0)),
         )
     }
+}
+
+private const val COMMAND_CALLER = "Lapp/spotifybyd/extension/SpotifyCommandCaller;"
+private const val REMOTE_USER_INFO = "Landroidx/media3/session/legacy/MediaSessionManager\$RemoteUserInfo;"
+
+/**
+ * Spotify's "package of this controller", used for every command its player gets (play from search, play, pause, ...):
+ * the media notification (as Bluetooth or System UI), else the controller's RemoteUserInfo.getPackageName().
+ */
+internal object CommandCallerFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    filters = listOf(
+        string("androidx.media3.session.MediaNotificationManager"),
+        string("com.android.bluetooth"),
+        string("com.android.systemui"),
+    ),
+)
+
+/**
+ * Spotify sends each command to the session it made for the connected app, found by that app's package name. The
+ * apps let in by [allowSpotifyCaller] connect under another name, so without this Spotify finds no session for their
+ * commands and drops them without a word (the assistant could connect and search, but nothing played). Their
+ * commands go under the name they connected with: SpotifyCommandCaller.packageName(RemoteUserInfo) replaces that
+ * getPackageName() call. Shared by "Assistant autoplay" and "Live card: Now playing support"; done once.
+ */
+internal fun renameSpotifyCommandCaller(patchName: String) {
+    val method = CommandCallerFingerprint.method
+    fun MethodReference.isOurs() = definingClass == COMMAND_CALLER && name == "packageName"
+    val all = method.instructions.toList()
+    if (all.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.isOurs() == true }) return
+    val index = all.indexOfLast { ins ->
+        val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+        ins.opcode == Opcode.INVOKE_VIRTUAL && ref?.definingClass == REMOTE_USER_INFO && ref.name == "getPackageName"
+    }
+    if (index < 0) throw PatchException("$patchName: no controller package call in Spotify's $method")
+    val info = (all[index] as FiveRegisterInstruction).registerC
+    method.replaceInstruction(
+        index,
+        "invoke-static { v$info }, $COMMAND_CALLER->packageName(Ljava/lang/Object;)Ljava/lang/String;",
+    )
 }
