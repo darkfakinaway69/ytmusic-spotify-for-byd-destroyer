@@ -22,6 +22,7 @@ public class Gen {
         // key: "Owner.name" (Owner with '.' for nested) -> Java statements run below the member's API level.
         // Parameters are self (instance members) and a0, a1, ...
         FALLBACKS.put("android.content.Context.getDisplay", "return Fallbacks.display(self);");
+        FALLBACKS.put("android.app.Activity.getDisplay", "return Fallbacks.display(self);");
         FALLBACKS.put("android.content.Context.bindServiceAsUser", "return self.bindService(a0, a1, a2);");
         FALLBACKS.put("android.content.Context.isUiContext", "return Fallbacks.isUiContext(self);");
         FALLBACKS.put("android.content.pm.PackageManager.getInstallSourceInfo", "return Fallbacks.installSource(self, a0);");

@@ -7,7 +7,7 @@
 
 1. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer`
 2. Get Spotify **9.2.14.22** as an APKM, YouTube Music **9.35.54** as an APK, or YouTube Music (Android Automotive)
-   **9.29.23-CAR_RELEASE** as an APKM, from APKMirror.
+   **9.50.21-CAR_RELEASE** (64-bit ARM) or **9.29.23-CAR_RELEASE** (APKM, 32-bit ARM), from APKMirror.
 3. Patch it with the patches below. Everything is chosen in the patches' options. YouTube Music can be patched with
    Morphe's own YouTube Music patches at the same time.
 4. **Live card: Now playing support** needs Maps patched with **Live card: Now playing** from
@@ -48,7 +48,7 @@ How each patch works: [docs/DETAILS.md](docs/DETAILS.md).
 |---|---|---|---|
 | Spotify | `com.spotify.music` | **9.2.14.22** (APKM) | 7.0 or newer |
 | YouTube Music | `com.google.android.apps.youtube.music` | **9.35.54** | 8.0 or newer |
-| YouTube Music (Android Automotive) | `com.google.android.apps.youtube.music` | **9.29.23-CAR_RELEASE** (APKM) | 10 or newer (with Android 10 support) |
+| YouTube Music (Android Automotive) | `com.google.android.apps.youtube.music` | **9.50.21-CAR_RELEASE**, 9.29.23-CAR_RELEASE (APKM) | 10 or newer (with Android 10 support) |
 
 ## Notes
 

@@ -23,5 +23,6 @@ public class PlaybackMetrics {
         public android.media.metrics.PlaybackMetrics.Builder setStreamType(int a0) { return this; }
         public android.media.metrics.PlaybackMetrics.Builder setVideoFramesDropped(int a0) { return this; }
         public android.media.metrics.PlaybackMetrics.Builder setVideoFramesPlayed(int a0) { return this; }
+        public android.media.metrics.PlaybackMetrics.Builder addExperimentId(long a0) { return this; }
     }
 }
