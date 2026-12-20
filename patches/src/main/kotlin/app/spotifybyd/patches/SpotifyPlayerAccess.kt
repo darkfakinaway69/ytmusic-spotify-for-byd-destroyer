@@ -15,6 +15,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -102,6 +103,7 @@ internal object CommandCallerFingerprint : Fingerprint(
  * getPackageName() call. Shared by "Assistant autoplay" and "Live card: Now playing support"; done once.
  */
 internal fun renameSpotifyCommandCaller(patchName: String) {
+    renameLegacyCommandCaller(patchName)
     val method = CommandCallerFingerprint.method
     fun MethodReference.isOurs() = definingClass == COMMAND_CALLER && name == "packageName"
     val all = method.instructions.toList()
@@ -115,5 +117,46 @@ internal fun renameSpotifyCommandCaller(patchName: String) {
     method.replaceInstruction(
         index,
         "invoke-static { v$info }, $COMMAND_CALLER->packageName(Ljava/lang/Object;)Ljava/lang/String;",
+    )
+}
+
+/**
+ * The package of the controller sending a command to Spotify's older player session (SpotifyMediaBrowserService's,
+ * which the apps connecting to the MediaBrowserService, like the assistant, talk to): it checks the controller info
+ * and its package name for null.
+ */
+internal object LegacyCommandCallerFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    filters = listOf(
+        string("Controller Info is Null"),
+        string("Calling package name is Null"),
+    ),
+)
+
+/**
+ * The same as [renameSpotifyCommandCaller], for that older session: right after it reads the controller's package
+ * name, SpotifyCommandCaller.legacyPackageName(name) gives the name the app connected with.
+ */
+private fun renameLegacyCommandCaller(patchName: String) {
+    val method = LegacyCommandCallerFingerprint.method
+    val all = method.instructions.toList()
+    if (all.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
+            r.definingClass == COMMAND_CALLER && r.name == "legacyPackageName"
+        } == true }) return
+    val call = all.indexOfFirst { ins ->
+        val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+        ins.opcode == Opcode.INVOKE_VIRTUAL && ref?.returnType == "Ljava/lang/String;" && ref.parameterTypes.isEmpty()
+    }
+    val result = all.getOrNull(call + 1)
+    if (call < 0 || result?.opcode != Opcode.MOVE_RESULT_OBJECT) {
+        throw PatchException("$patchName: no controller package read in Spotify's $method")
+    }
+    val register = (result as OneRegisterInstruction).registerA
+    method.addInstructions(
+        call + 2,
+        """
+            invoke-static { v$register }, $COMMAND_CALLER->legacyPackageName(Ljava/lang/String;)Ljava/lang/String;
+            move-result-object v$register
+        """,
     )
 }

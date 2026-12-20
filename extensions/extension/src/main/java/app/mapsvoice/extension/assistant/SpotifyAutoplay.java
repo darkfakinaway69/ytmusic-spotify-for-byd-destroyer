@@ -70,6 +70,12 @@ public final class SpotifyAutoplay {
      */
     public static String commandName(String name, int uid) {
         if (!ASSISTANT.equals(name) || !uidIsAssistant(uid)) return name;
+        return commandName(name);
+    }
+
+    /** {@link #commandName(String, int)} for a package name Android reported (no user id to check). */
+    public static String commandName(String name) {
+        if (!ASSISTANT.equals(name)) return name;
         if (!loggedCommands) {
             loggedCommands = true;
             Log.i(TAG, "Spotify: the BYD Destroyer Assistant's commands go to its Google Assistant session");

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2
+
+### Fixed
+
+- **Assistant autoplay (Spotify):** 1.3.1 fixed only Spotify's newer player session; the assistant talks to its older one (the one apps connecting to its media browser use), which dropped the commands the same way. Both now send them to the session the assistant connected with. Patch Spotify again.
+- **Live card: Now playing support (Spotify):** the same for the card's buttons.
+
 ## 1.3.1
 
 ### Fixed
