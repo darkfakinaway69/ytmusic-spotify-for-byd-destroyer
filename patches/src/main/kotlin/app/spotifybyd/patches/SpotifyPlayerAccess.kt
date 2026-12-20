@@ -25,8 +25,14 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 // extension's callerName(package, uid), which renames our app (checked by the calling app's user id) to the listed
 // one, and the caller check onGetRoot calls first accepts it through the extension's trusted(uid, package).
 // Used by "Assistant autoplay" and "Live card: Now playing support" (from the Maps patches, where they were until
-// 1.2.9). Spotify's onGetRoot is OnGetRootFingerprint (InstrumentClusterPatch.kt), which lets Spotify itself in the
-// same way.
+// 1.2.9). Spotify's onGetRoot is OnGetRootFingerprint.
+
+/** Spotify's onGetRoot (package, user id, hints): it ignores callers its check doesn't trust. */
+internal object OnGetRootFingerprint : Fingerprint(
+    filters = listOf(
+        string("MBS: onGetRoot: IGNORING request from untrusted package %s"),
+    ),
+)
 
 /**
  * Lets Spotify see [packages] (Android 11+ package visibility; Spotify's manifest lists only a few apps). The checks

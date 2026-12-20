@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+### Removed
+
+- **Song on the BYD instrument cluster** (Spotify and YouTube Music), with its Music source option: it doesn't work on the BYD Destroyer 05's cluster. Patch Spotify and YouTube Music again without it; the BYD instrument permissions it added go away too.
+
 ## 1.3.5
 
 ### New
