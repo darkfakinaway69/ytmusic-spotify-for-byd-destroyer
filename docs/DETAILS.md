@@ -29,16 +29,6 @@ patch replaces its value:
 BYD Multi Patcher fixed sign-in for Spotify 9.1.78 the same way, by changing one sign-in setting (email codes). Spotify
 may still refuse a sign-in on its servers; this can't be known before trying it.
 
-## Song on the BYD instrument cluster
-
-When Spotify's main process starts, `ClusterRelay` connects to
-Spotify's own player (`SpotifyMediaBrowserService`), follows its media session and sends the title, the state (play,
-pause, stop) and the progress (0–100 %) to BYD's `BYDAutoInstrumentDevice`, with Spotify as the music source (18),
-as BYD's own Spotify did. Spotify's player lets in only the apps on its list; the patch lets Spotify itself in too
-(under its original name, `com.spotify.music`, also when cloned). The BYD instrument permissions are added to the
-manifest. On a head unit without BYD's instrument API, nothing
-happens. Logcat tag `SpotifyBydCluster`. (Ported from BYD Multi Patcher; see NOTICE.)
-
 ## Player location
 
 Chosen in the patch's **Location** option. On **Left** (the
@@ -90,8 +80,7 @@ All the Spotify settings are chosen in Morphe Manager when patching; to change o
 ## Code layout (developer)
 
 - Patches: `patches/src/main/kotlin/app/spotifybyd/patches/`.
-- The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`cluster/`: Song on
-  the BYD instrument cluster, `layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
+- The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
   and in `extensions/extension/src/main/java/app/mapsvoice/extension/`: `assistant/SpotifyAutoplay.java` and
   `AssistantAutoplay.java` (Assistant autoplay; old names kept, see above). YouTube Music's patch code:
   `patches/src/main/kotlin/app/spotifybyd/patches/YouTubeMusic.kt`. Sign-in on head units and Package name add no code.
