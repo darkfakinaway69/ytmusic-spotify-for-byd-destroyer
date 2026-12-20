@@ -14,8 +14,8 @@ group = "app.spotifybyd"
 
 patches {
     about {
-        name = "Spotify for BYD Destroyer"
-        description = "Morphe patches for Spotify on BYD head units"
+        name = "YouTube Music & Spotify for BYD Destroyer"
+        description = "Morphe patches for YouTube Music and Spotify on BYD head units"
         source = "git@github.com:darkfakinaway69/ytmusic-spotify-for-byd-destroyer.git"
         author = "darkfakinaway69"
         contact = "https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer/issues"
