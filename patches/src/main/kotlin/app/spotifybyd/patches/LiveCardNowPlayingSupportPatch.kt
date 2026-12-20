@@ -46,6 +46,7 @@ val liveCardNowPlayingSupportPatch = patch(
             return@execute
         }
         allowSpotifyCaller(OnGetRootFingerprint.method, SUPPORT_CLASS, "Live card: Now playing support")
+        renameSpotifyCommandCaller("Live card: Now playing support")
         // Spotify 9.2 serves no Google Maps: Maps connects as Waze, a navigation app on its list.
         mutableClassDefBy(SUPPORT_CLASS).methods.single { it.name == "connectAs" }
             .addInstructions(0, "const-string v0, \"com.waze\"\nreturn-object v0")
