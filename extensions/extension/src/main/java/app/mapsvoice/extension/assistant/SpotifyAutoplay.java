@@ -20,7 +20,7 @@ import android.util.Log;
 @SuppressWarnings("unused")
 public final class SpotifyAutoplay {
     private static final String TAG = "AssistantAutoplay";
-    private static final String ASSISTANT = "com.overlay.byd.destroyer.assistant";
+    private static final String ASSISTANT = "com.gil.byd.destroyer.assistant";
     private static final String GOOGLE_APP = "com.google.android.googlequicksearchbox";
 
     private static volatile boolean loggedCommands;

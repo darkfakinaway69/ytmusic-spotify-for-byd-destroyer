@@ -42,7 +42,7 @@ NOTICE.)
 
 Spotify's player (`SpotifyMediaBrowserService`) lets in only the apps on its own list, each checked by package name
 and signing certificate. At the start of its `onGetRoot`, `SpotifyAutoplay.callerName` answers the BYD Destroyer
-Assistant (`com.overlay.byd.destroyer.assistant`, checked by the calling app's user id) as the Google app (Google
+Assistant (`com.gil.byd.destroyer.assistant`, checked by the calling app's user id) as the Google app (Google
 Assistant), and the caller check accepts it (`SpotifyAutoplay.trusted`). The assistant then plays songs in the
 background (play from search / URI) with no Spotify screen. Spotify is also allowed to see the assistant (Android 11+
 package visibility). The class keeps its old name, `app.mapsvoice.extension.assistant.SpotifyAutoplay`: the assistant

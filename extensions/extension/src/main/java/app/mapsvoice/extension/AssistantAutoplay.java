@@ -31,10 +31,10 @@ import java.lang.ref.WeakReference;
 @SuppressWarnings("unused")
 public final class AssistantAutoplay {
     private static final String TAG = "AssistantAutoplay";
-    /** Sent by BYD Destroyer Assistant (com.overlay.byd.destroyer.assistant). */
-    public static final String EXTRA_AUTOPLAY = "com.overlay.byd.destroyer.assistant.extra.AUTOPLAY";
+    /** Sent by BYD Destroyer Assistant (com.gil.byd.destroyer.assistant). */
+    public static final String EXTRA_AUTOPLAY = "com.gil.byd.destroyer.assistant.extra.AUTOPLAY";
     /** true = play without keeping YouTube Music on screen. */
-    public static final String EXTRA_BACKGROUND = "com.overlay.byd.destroyer.assistant.extra.BACKGROUND";
+    public static final String EXTRA_BACKGROUND = "com.gil.byd.destroyer.assistant.extra.BACKGROUND";
     private static final String PLAY_FROM_SEARCH = "android.media.action.MEDIA_PLAY_FROM_SEARCH";
     private static final String BROWSER_SERVICE =
             "com.google.android.apps.youtube.music.mediabrowser.MusicBrowserService";
@@ -53,7 +53,7 @@ public final class AssistantAutoplay {
     }
 
     /** The assistant's package name. */
-    private static final String ASSISTANT = "com.overlay.byd.destroyer.assistant";
+    private static final String ASSISTANT = "com.gil.byd.destroyer.assistant";
 
     /**
      * Injection point: the start of YouTube Music's player allowlist check. True = let this app connect to the
