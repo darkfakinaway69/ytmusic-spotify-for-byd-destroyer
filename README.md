@@ -18,6 +18,8 @@ Apps and [Morphe](https://morphe.software) patches made to work together on BYD 
 [Morphe](https://morphe.software) patches for **Spotify** on **BYD head units** (DiLink), and the two patches
 **YouTube Music** needs for Maps' Live card and the BYD Destroyer Assistant.
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/darkfakinaway69)
+
 ## Install
 
 1. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer`
