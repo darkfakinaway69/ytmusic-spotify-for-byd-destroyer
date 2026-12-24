@@ -84,22 +84,3 @@ All the Spotify settings are chosen in Morphe Manager when patching; to change o
   and in `extensions/extension/src/main/java/app/mapsvoice/extension/`: `assistant/SpotifyAutoplay.java` and
   `AssistantAutoplay.java` (Assistant autoplay; old names kept, see above). YouTube Music's patch code:
   `patches/src/main/kotlin/app/spotifybyd/patches/YouTubeMusic.kt`. Sign-in on head units and Package name add no code.
-
-## YouTube Music (Android Automotive)
-
-The car build (Android 12L and up, Google Play services required, no app icon). Ported from
-google-maps-automotive-for-byd-destroyer's patches for Google Maps Automotive. Not yet tried in a car.
-
-**MicroG-RE support** (`ytmcar/MicroGSupportPatch.kt`): renames the app (`app.morphe.android.apps.youtube.music.automotive`
-by default; options: Morphe's phone name or the original) with its own permissions and providers (also the two the code
-names: file provider and album art). Every Play services name (permissions, actions, providers, the "com.google" account
-type) becomes MicroG-RE's (`app.revanced`), Play services checks pass, and the manifest tells MicroG-RE the original
-package and YouTube Music's signature (as Morphe's YouTube Music patch does). The sign-in screen
-(AutomotiveSignInActivity) gets a launcher icon, and says so when MicroG-RE is missing or off (`YtmCarSupport`).
-
-**Android 10 support** (`ytmcar/Android10SupportPatch.kt`): minSdk 32 → 29 and Cronet telemetry off. Calls to Android
-11/12 members go through shims in `extensions/ytmcompat.mpe` (real call on new Android, a replacement on Android 10), and
-classes Android 10 lacks get stand-ins. Built from `prebuilt/ytmcompat` (`tools/members-ytm.tsv` = what 9.29.23 and
-9.50.21 use; for a new version add members.py's list for it, then Gen.java and `build.sh`). AndroidX media's VolumeProvider super call uses the Android 5
-constructor. Checked on the patched APK: no unguarded Android 11/12 call is left in app code; resources use nothing newer
-than Android 10.

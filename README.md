@@ -29,8 +29,7 @@ Apps, [Morphe](https://morphe.software) patches, and tools made to work together
 ## Install
 
 1. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer`
-2. Get Spotify **9.2.14.22** as an APKM, YouTube Music **9.35.54** as an APK, or YouTube Music (Android Automotive)
-   **9.50.21-CAR_RELEASE** (64-bit ARM) or **9.29.23-CAR_RELEASE** (APKM, 32-bit ARM), from APKMirror.
+2. Get Spotify **9.2.14.22** as an APKM or YouTube Music **9.35.54** as an APK from APKMirror.
 3. Patch it with the patches below. Everything is chosen in the patches' options. YouTube Music can be patched with
    Morphe's own YouTube Music patches at the same time.
 4. **Live card: Now playing support** needs Maps patched with **Live card: Now playing** from
@@ -55,13 +54,6 @@ Apps, [Morphe](https://morphe.software) patches, and tools made to work together
 | Assistant autoplay | Lets the BYD Destroyer Assistant play songs in the background, with no YouTube Music screen, and plays the top result of its "play from search" requests. |
 | Live card: Now playing support | Shows YouTube Music's song and lyrics (from Morphe's Third-party lyrics, when selected) on Maps' Live card. |
 
-**YouTube Music (Android Automotive)**
-
-| Patch | What it does |
-|---|---|
-| MicroG-RE support | Runs without Google Play services, using [MicroG-RE](https://github.com/MorpheApp/MicroG-RE) for sign-in. Installs next to phone YouTube Music and adds a "YouTube Music sign-in" app icon. |
-| Android 10 support | Runs on Android 10 (BYD DiLink 3). |
-
 How each patch works: [docs/DETAILS.md](docs/DETAILS.md).
 
 ## App versions
@@ -70,7 +62,6 @@ How each patch works: [docs/DETAILS.md](docs/DETAILS.md).
 |---|---|---|---|
 | Spotify | `com.spotify.music` | **9.2.14.22** (APKM) | 7.0 or newer |
 | YouTube Music | `com.google.android.apps.youtube.music` | **9.35.54** | 8.0 or newer |
-| YouTube Music (Android Automotive) | `com.google.android.apps.youtube.music` | **9.50.21-CAR_RELEASE**, 9.29.23-CAR_RELEASE (APKM) | 10 or newer (with Android 10 support) |
 
 ## Notes
 
