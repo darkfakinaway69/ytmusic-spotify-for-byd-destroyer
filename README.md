@@ -22,7 +22,8 @@ Apps, [Morphe](https://morphe.software) patches, and tools made to work together
 # Youtube Music & Spotify for BYD Destroyer
 
 [Morphe](https://morphe.software) patches for **Spotify** on **BYD head units** (DiLink), and the patches
-**YouTube Music** needs for the instrument cluster, Maps' Live card and the BYD Destroyer Assistant.
+**YouTube Music** needs for the instrument cluster, home screen widgets, Maps' Live card and the BYD Destroyer
+Assistant.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/darkfakinaway69)
 
@@ -54,6 +55,7 @@ Apps, [Morphe](https://morphe.software) patches, and tools made to work together
 |---|---|
 | Assistant autoplay | Lets the BYD Destroyer Assistant play songs in the background, with no YouTube Music screen, and plays the top result of its "play from search" requests. |
 | Song on the BYD instrument cluster | Shows the song, play / pause and its progress on the BYD instrument cluster. |
+| Music widgets | Adds 11 home screen widgets: players, covers, lyrics, up next, quick picks and a dashboard. They fit any size, day and night, and BYD Destroyer Launcher's colours. |
 | Live card: Now playing support | Shows YouTube Music's song and lyrics (from Morphe's Third-party lyrics, when selected) on Maps' Live card. |
 
 How each patch works: [docs/DETAILS.md](docs/DETAILS.md).

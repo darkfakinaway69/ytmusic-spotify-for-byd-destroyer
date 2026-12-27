@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+### New
+
+- **Music widgets** for **YouTube Music 9.35.54**: 11 home screen widgets in the look of the BYD Destroyer apps' widgets. **Song strip**, **Player**, **Big cover**, **Tall cover**, **Song and keys**, **Lyrics and keys**, **Karaoke bar**, **Up next**, **Player and up next**, **Quick picks** and **Music dashboard**. Each one lays itself out for the size you give it, follows day and night, and takes the colours of BYD Destroyer Launcher when it is on that home screen. Play, next, like, shuffle, repeat, a song of the queue or a quick pick plays without opening YouTube Music. Lyrics need Morphe's Third-party lyrics. Quick picks fill in when YouTube Music has been opened once. Patch YouTube Music again to get them. Tested on an Android 10 emulator, not in a car yet.
+
 ## 1.6.0
 
 ### New

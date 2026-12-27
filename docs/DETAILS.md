@@ -56,6 +56,28 @@ and sends BYD's `BYDAutoInstrumentDevice` these signals with `set(ids, value)`, 
 - On a head unit without BYD's instrument API, nothing happens. Logcat tag `SpotifyBydCluster`. (The player part is
   ported from BYD Multi Patcher; see NOTICE.)
 
+## Music widgets
+
+For YouTube Music. The patch adds 11 widgets, a small layout, preview pictures and the Google Sans Flex font to the app;
+`MusicWidgets` draws them in YouTube Music's own process.
+
+- **Player:** while a widget is placed, it stays connected to YouTube Music's own media browser service (like Android
+  Auto), so taps also work when the app is closed. The player's allowlist also lets the app itself in. Like, shuffle
+  and repeat are the player's own custom actions; whether they are on is read from the names of their icons.
+- **Sizes:** each widget is drawn for the exact size the launcher reports. When it gets smaller, less important things
+  go first (repeat and shuffle, like, the progress bar, previous); play stays, and no button gets smaller than 33 dp.
+- **Updates:** a widget is sent only when its picture changes. The progress bar is a small picture of its own, sent
+  every second while a song plays and the screen is on.
+- **Lyrics:** from Morphe's **Third-party lyrics**. Without it, the lyrics widgets show the song and the buttons only.
+- **Quick picks:** the covers of YouTube Music's own home page, read when the app loads it and kept for later. The
+  account's media browser lists are empty, so they can't be used. Covers are downloaded from Google's picture servers,
+  as the app does, and kept in the app's cache.
+- **Colours:** BYD Destroyer Launcher shares its colours for the widgets on its own home screen. In another launcher
+  the widgets use their own light and dark colours.
+- When a start fails (no internet yet), YouTube Music ignores **play** until a song is loaded again; a second tap then
+  goes on with the next song of the queue.
+- Logcat tag `BydMusicWidgets`.
+
 ## Player location
 
 Chosen in the patch's **Location** option. On **Left** (the
@@ -108,7 +130,7 @@ All the Spotify settings are chosen in Morphe Manager when patching; to change o
 
 - Patches: `patches/src/main/kotlin/app/spotifybyd/patches/`.
 - The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`cluster/`: Song on the BYD
-  instrument cluster, `layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
+  instrument cluster, `widget/`: Music widgets, `layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
   and in `extensions/extension/src/main/java/app/mapsvoice/extension/`: `assistant/SpotifyAutoplay.java` and
   `AssistantAutoplay.java` (Assistant autoplay; old names kept, see above). YouTube Music's patch code:
   `patches/src/main/kotlin/app/spotifybyd/patches/YouTubeMusic.kt`. Sign-in on head units and Package name add no code.
