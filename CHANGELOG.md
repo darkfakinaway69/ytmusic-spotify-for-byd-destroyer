@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+
+### New
+
+- **Song on the BYD instrument cluster** is back for **YouTube Music 9.35.54** and **Spotify 9.2.14.22**, rewritten: the song's title, play / pause and its progress on the instrument cluster. YouTube Music shows as local music, Spotify as Spotify. The patch removed in 1.4.0 used BYD calls that send nothing on the BYD Destroyer 05 (firmware 13.1.32.2608010.1) but still report success; this one sends the signals that showed a song on that car's cluster in a test. There is nothing to choose. Patch the app again to get it.
+
 ## 1.5.1
 
 ### Removed

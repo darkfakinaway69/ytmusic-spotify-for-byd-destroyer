@@ -29,6 +29,33 @@ patch replaces its value:
 BYD Multi Patcher fixed sign-in for Spotify 9.1.78 the same way, by changing one sign-in setting (email codes). Spotify
 may still refuse a sign-in on its servers; this can't be known before trying it.
 
+## Song on the BYD instrument cluster
+
+When the music app's main process starts, `ClusterRelay` connects to the app's own player, follows its media session
+and sends BYD's `BYDAutoInstrumentDevice` these signals with `set(ids, value)`, in this order:
+
+| Signal | Value |
+|---|---|
+| `INSTRUMENT_MUSIC_SOURCE_SET` | 1 (local music) for YouTube Music, 18 (Spotify) for Spotify |
+| `INSTRUMENT_MUSIC_INFO_SET` | the title, UTF-16LE, at most 246 bytes |
+| `INSTRUMENT_RADIO_STATE_SET` | 2 |
+| `INSTRUMENT_MUSIC_STATE_SET` | 1 play, 2 pause, 3 stop |
+| `INSTRUMENT_MUSIC_PLAYBACK_PROGRESS_SET` | 0-100 |
+
+- A new title or state is sent at once, and everything again every 1.5 seconds while a song plays, because BYD's own
+  MediaController may write over it. A pause is sent twice, then the cluster is left to whatever plays next. When the
+  player stops while playing, the title is cleared.
+- The signals' numbers differ between cars, so they are read by name from the car's own `BYDAutoFeatureIds$Instrument`.
+  A signal the car doesn't have is not sent.
+- BYD's `sendMusicName()`, `sendMusicSource()` and the others, used until 1.4.0, do nothing in firmware
+  13.1.32.2608010.1: they first ask `MediaStateDelegate.isFocusOwner()`, which always answers false there, and still
+  return 0. A returned 0 is therefore no proof that something was shown.
+- With no source set, or with 26, the BYD Destroyer 05 showed nothing; 1, 7, 11 and 18 worked.
+- Each player lets in only the apps on its list, so the patch also lets the app itself in (Spotify as Waze, because it
+  gives itself no player). The BYD instrument permissions are added to the manifest.
+- On a head unit without BYD's instrument API, nothing happens. Logcat tag `SpotifyBydCluster`. (The player part is
+  ported from BYD Multi Patcher; see NOTICE.)
+
 ## Player location
 
 Chosen in the patch's **Location** option. On **Left** (the
@@ -80,7 +107,8 @@ All the Spotify settings are chosen in Morphe Manager when patching; to change o
 ## Code layout (developer)
 
 - Patches: `patches/src/main/kotlin/app/spotifybyd/patches/`.
-- The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
+- The code they add to Spotify: `extensions/extension/src/main/java/app/spotifybyd/extension/` (`cluster/`: Song on the BYD
+  instrument cluster, `layout/`: Player location, `livecard/`: Live card: Now playing support for both apps),
   and in `extensions/extension/src/main/java/app/mapsvoice/extension/`: `assistant/SpotifyAutoplay.java` and
   `AssistantAutoplay.java` (Assistant autoplay; old names kept, see above). YouTube Music's patch code:
   `patches/src/main/kotlin/app/spotifybyd/patches/YouTubeMusic.kt`. Sign-in on head units and Package name add no code.
