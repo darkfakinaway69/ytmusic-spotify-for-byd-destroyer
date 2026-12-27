@@ -45,6 +45,7 @@ Assistant.
 | Package name | Renames Spotify so it installs next to another one (such as the car's own): `com.spotify.music.morphe` by default, as Morphe's Clone app. Use this or Clone app, not both. |
 | Sign-in on head units | **Experimental.** Turns off sign-in steps that can't work on a head unit without Google Play services or in a patched Spotify: reCAPTCHA, Credential Manager, passkeys and saved sign-ins. |
 | Song on the BYD instrument cluster | Shows the song, play / pause and its progress on the BYD instrument cluster. |
+| Music widgets | Adds 11 home screen widgets: players, covers, lyrics, up next, quick picks and a dashboard. They fit any size, day and night, and BYD Destroyer Launcher's colours. |
 | Player location | Puts the player and its side panel on the left (default, for left-hand-drive cars) or the right. |
 | Assistant autoplay | Lets the BYD Destroyer Assistant play songs in the background, with no Spotify screen. |
 | Live card: Now playing support | Shows Spotify's song and lyrics on Maps' Live card. |

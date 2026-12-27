@@ -10,6 +10,7 @@ final class Now {
     static final int REPEAT_OFF = 0, REPEAT_ALL = 1, REPEAT_ONE = 2;
 
     /** Null: nothing has played yet. */
+    String appName = "YouTube Music";
     String title;
     String artist = "";
     Bitmap cover;
@@ -17,7 +18,7 @@ final class Now {
     long duration;
     long position;
 
-    /** Whether YouTube Music offers these buttons now. */
+    /** Whether the music app offers these buttons now. */
     boolean canLike, canShuffle, canRepeat;
     boolean liked, shuffled;
     int repeat;
@@ -32,12 +33,13 @@ final class Now {
     boolean timed;
     String lyricsNote;
 
-    /** A song or playlist: from the queue ([queueId]) or from the home page ([video] and / or [list]). */
+    /** A song or playlist: from the queue ([queueId]), YouTube Music's home page ([video] / [list]), or Spotify ([mediaId]). */
     static final class Item {
-        String title = "", subtitle = "", art, video, list;
+        String title = "", subtitle = "", art, video, list, mediaId;
         long queueId = -1;
 
         boolean isList() {
+            if (mediaId != null) return mediaId.contains(":playlist:") || mediaId.contains(":album:");
             return video == null;
         }
     }

@@ -58,20 +58,24 @@ and sends BYD's `BYDAutoInstrumentDevice` these signals with `set(ids, value)`, 
 
 ## Music widgets
 
-For YouTube Music. The patch adds 11 widgets, a small layout, preview pictures and the Google Sans Flex font to the app;
-`MusicWidgets` draws them in YouTube Music's own process.
+For YouTube Music and Spotify. The patch adds 11 widgets, a small layout, preview pictures and the Google Sans Flex
+font to the app; `MusicWidgets` draws them in the music app's own process.
 
-- **Player:** while a widget is placed, it stays connected to YouTube Music's own media browser service (like Android
-  Auto), so taps also work when the app is closed. The player's allowlist also lets the app itself in. Like, shuffle
-  and repeat are the player's own custom actions; whether they are on is read from the names of their icons.
+- **Player:** while a widget is placed, it stays connected to the app's own media browser service (like Android Auto),
+  so taps also work when the app is closed. On YouTube Music the player's allowlist also lets the app itself in. On
+  Spotify, `onGetRoot` renames Spotify's own caller to `com.waze` (with `SpotifyCommandCaller` routing its commands
+  under that name) and the caller check accepts Spotify's own uid. Like, shuffle and repeat are the player's own
+  custom actions: YouTube Music reads their state from icon names, while Spotify matches them by whole words.
 - **Sizes:** each widget is drawn for the exact size the launcher reports. When it gets smaller, less important things
   go first (repeat and shuffle, like, the progress bar, previous); play stays, and no button gets smaller than 33 dp.
 - **Updates:** a widget is sent only when its picture changes. The progress bar is a small picture of its own, sent
   every second while a song plays and the screen is on.
-- **Lyrics:** from Morphe's **Third-party lyrics**. Without it, the lyrics widgets show the song and the buttons only.
-- **Quick picks:** the covers of YouTube Music's own home page, read when the app loads it and kept for later. The
-  account's media browser lists are empty, so they can't be used. Covers are downloaded from Google's picture servers,
-  as the app does, and kept in the app's cache.
+- **Lyrics:** on YouTube Music, from Morphe's **Third-party lyrics**. On Spotify, from Spotify's own lyrics service
+  via the shared `SpotifyLyrics` hook (idempotent if **Live card: Now playing support** is also selected). Without
+  lyrics, the lyrics widgets show the song and the buttons only.
+- **Quick picks:** on YouTube Music, the covers of its own home page, read when the app loads it and kept for later.
+  On Spotify, playable items browsed from `SpotifyMediaBrowserService`'s root and top categories. Covers are
+  downloaded from the addresses the app gives and kept in the app's cache.
 - **Colours:** BYD Destroyer Launcher shares its colours for the widgets on its own home screen. In another launcher
   the widgets use their own light and dark colours.
 - When a start fails (no internet yet), YouTube Music ignores **play** until a song is loaded again; a second tap then

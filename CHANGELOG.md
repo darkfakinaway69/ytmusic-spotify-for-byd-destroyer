@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+### New
+
+- **Music widgets** for **Spotify 9.2.14.22**: the same 11 home screen widgets (**Song strip**, **Player**, **Big cover**, **Tall cover**, **Song and keys**, **Lyrics and keys**, **Karaoke bar**, **Up next**, **Player and up next**, **Quick picks** and **Music dashboard**) are now available for Spotify as well as YouTube Music. On Spotify they connect to `SpotifyMediaBrowserService` (as `com.waze`), route playback commands under that caller name, match like / shuffle / repeat custom actions by whole words, read Spotify's own lyrics via the shared `SpotifyLyrics` hook (safe alongside **Live card: Now playing support**), and browse quick picks from Spotify's media browser. Patch Spotify again to get them.
+
 ## 1.7.0
 
 ### New

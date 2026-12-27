@@ -26,15 +26,17 @@ import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import app.spotifybyd.extension.livecard.SpotifyLyrics;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * "Music widgets": YouTube Music's home screen widgets in the look of the BYD Destroyer apps' widgets.
+ * "Music widgets": YouTube Music's and Spotify's home screen widgets in the look of the BYD Destroyer apps' widgets.
  * <p>
- * Runs in YouTube Music's own process. While at least one widget is placed it stays connected to the app's own player
+ * Runs in the music app's own process. While at least one widget is placed it stays connected to the app's own player
  * ([Player]), draws each widget for the size the launcher gives it ([Layouts]) and passes taps on to the player. A
  * widget is sent only when its picture changed; the progress is a small picture of its own, sent every second while a
  * song plays and the screen is on.
@@ -43,6 +45,8 @@ import java.util.Map;
  */
 public final class MusicWidgets {
     static final String TAG = "BydMusicWidgets";
+    static final String SPOTIFY_SERVICE = "com.spotify.mediabrowserservice.mediabrowserservice.SpotifyMediaBrowserService";
+    private static final String CONNECT_AS = "com.waze";
     private static final String[] WIDGETS = {"SongStrip", "Player", "BigCover", "TallCover", "SongAndKeys", "LyricsAndKeys",
             "KaraokeBar", "UpNext", "PlayerAndUpNext", "QuickPicks", "Dashboard"};
     /** A widget's picture has at most this many pixels; a larger widget's is drawn a little coarser. */
@@ -52,6 +56,7 @@ public final class MusicWidgets {
 
     private static volatile MusicWidgets instance;
     private static volatile String self;
+    static volatile boolean spotify;
 
     /** A widget on the home screen, and what was sent for it last. */
     private static final class Placed {
@@ -107,11 +112,22 @@ public final class MusicWidgets {
     static void start(Context context) {
         if (instance != null || context == null) return;
         self = context.getPackageName();
+        spotify = isSpotifyApp(context);
         MusicWidgets w = new MusicWidgets(context);
+        w.player.now.appName = spotify ? "Spotify" : "YouTube Music";
         instance = w;
         // Only after the app itself has started: this runs before its Application.onCreate(), and Morphe's classes, which
         // the lyrics come from, break for good (and YouTube Music with them) when they are touched before that.
         new Handler(Looper.getMainLooper()).post(() -> w.work.post(w::begin));
+    }
+
+    private static boolean isSpotifyApp(Context context) {
+        try {
+            Class.forName(SPOTIFY_SERVICE, false, context.getClassLoader());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /**
@@ -124,6 +140,36 @@ public final class MusicWidgets {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /**
+     * Injection point (Spotify): the start of onGetRoot (package, user id). Spotify gives no player root to itself, so
+     * these widgets ask as Waze, an app on its list.
+     */
+    public static String callerName(String name, int uid) {
+        return uid == Process.myUid() ? CONNECT_AS : name;
+    }
+
+    /**
+     * Injection point (Spotify): the start of Spotify's player caller check (user id, package). True for Spotify itself
+     * (these widgets).
+     */
+    public static boolean trusted(int uid, String name) {
+        return uid == Process.myUid();
+    }
+
+    /**
+     * The name Spotify sends commands under (SpotifyCommandCaller): {@value #CONNECT_AS} for these widgets while active.
+     */
+    public static String commandName(String name, int uid) {
+        MusicWidgets w = instance;
+        return spotify && w != null && w.active && uid == Process.myUid() ? CONNECT_AS : name;
+    }
+
+    /** {@link #commandName(String, int)} for a package name Android reported (no user id to check). */
+    public static String commandName(String name) {
+        MusicWidgets w = instance;
+        return spotify && w != null && w.active && self != null && self.equals(name) ? CONNECT_AS : name;
     }
 
     /** A widget was added, resized, removed, or asks to be drawn again. */
@@ -239,6 +285,13 @@ public final class MusicWidgets {
         if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(events, filter, null, work, Context.RECEIVER_EXPORTED);
         else context.registerReceiver(events, filter, null, work);
         context.registerComponentCallbacks(configuration);
+        if (spotify) {
+            try {
+                SpotifyLyrics.start();
+            } catch (Throwable t) {
+                Log.w(TAG, "Could not start Spotify lyrics", t);
+            }
+        }
         player.connect();
         Log.i(TAG, placed.size() + " widgets on the home screen");
     }
@@ -308,7 +361,7 @@ public final class MusicWidgets {
     }
 
     private long readLyrics() {
-        long next = lyrics.read(player.now);
+        long next = lyrics.read(player.now, player.extras(), spotify);
         lastLine = player.now.line;
         lastLines = player.now.lines;
         return next;

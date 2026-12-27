@@ -11,9 +11,11 @@ import app.morphe.patcher.string
 import java.io.File
 
 // Music widgets for the home screen, in the look of the BYD Destroyer apps' widgets. The extension (MusicWidgets) draws
-// them and runs their buttons through YouTube Music's own player, which it connects to like the cluster relay does.
-// - YouTube Music's player allowlist also lets in YouTube Music itself.
-// - Each page YouTube Music loads is also handed to the extension, which reads the home page's covers (quick picks).
+// them and runs their buttons through the app's own player, which it connects to like the cluster relay does.
+// - YouTube Music: its player allowlist also lets in YouTube Music itself, and each page it loads is also handed to
+//   the extension, which reads the home page's covers (quick picks).
+// - Spotify: its player allowlist lets in Spotify itself as Waze (with command caller renaming), its lyrics service
+//   is hooked (shared with "Live card: Now playing support"), and quick picks are read from its media browser.
 // - A receiver for each widget, one for their buttons, and a provider that starts them with the app.
 // - The layouts, the font (Google Sans Flex, OFL) and the previews: resources/byd-widgets.
 
@@ -64,22 +66,28 @@ private val ALL = listOf(
 @Suppress("unused")
 val musicWidgetsPatch = patch(
     name = "Music widgets",
-    description = "Adds 11 home screen widgets to YouTube Music in the look of the BYD Destroyer apps' widgets: " +
-        "players, lyrics, up next, quick picks and a dashboard. Each one adapts to the size you give it. Lyrics need " +
-        "Morphe's Third-party lyrics patch.",
+    description = "Adds 11 home screen widgets to YouTube Music and Spotify in the look of the BYD Destroyer apps' widgets: " +
+        "players, lyrics, up next, quick picks and a dashboard. Each one adapts to the size you give it. YouTube Music " +
+        "lyrics need Morphe's Third-party lyrics patch; Spotify uses its own lyrics.",
 ) {
-    compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
+    compatibleWith(COMPATIBILITY_SPOTIFY, COMPATIBILITY_YOUTUBE_MUSIC)
     extendWith(EXTENSION)
 
     execute {
-        allowYouTubeMusicCaller(WIDGETS)
+        if (isSpotify) {
+            allowSpotifyCaller(OnGetRootFingerprint.method, WIDGETS, "Music widgets")
+            renameSpotifyCommandCaller("Music widgets")
+            spotifyLyrics()
+        } else {
+            allowYouTubeMusicCaller(WIDGETS)
 
-        // The home page, whenever YouTube Music loads it (from the net or its cache): its covers are the quick picks.
-        // Every page becomes an object that holds the page's protobuf message; the request's method shows its class.
-        val page = BrowsePageFingerprint.method.parameterTypes[1].toString()
-        val made = mutableClassDefBy(page).methods.singleOrNull { it.name == "<init>" && it.parameterTypes.size == 1 }
-            ?: throw PatchException("Music widgets: YouTube Music's page has an unknown layout.")
-        made.addInstructions(0, "invoke-static/range { p1 .. p1 }, $HOME->loaded(Ljava/lang/Object;)V")
+            // The home page, whenever YouTube Music loads it (from the net or its cache): its covers are the quick picks.
+            // Every page becomes an object that holds the page's protobuf message; the request's method shows its class.
+            val page = BrowsePageFingerprint.method.parameterTypes[1].toString()
+            val made = mutableClassDefBy(page).methods.singleOrNull { it.name == "<init>" && it.parameterTypes.size == 1 }
+                ?: throw PatchException("Music widgets: YouTube Music's page has an unknown layout.")
+            made.addInstructions(0, "invoke-static/range { p1 .. p1 }, $HOME->loaded(Ljava/lang/Object;)V")
+        }
 
         fun bundled(name: String) = object {}.javaClass.classLoader.getResourceAsStream("$FILES/$name")
             ?: throw PatchException("Music widgets: $name is missing in the patches file.")
@@ -113,7 +121,8 @@ val musicWidgetsPatch = patch(
         }
 
         resourceXml("AndroidManifest.xml").use { manifest ->
-            val packageName = manifest.root.attribute("package") ?: "com.google.android.apps.youtube.music"
+            val packageName = manifest.root.attribute("package")
+                ?: if (isSpotify) "com.spotify.music" else "com.google.android.apps.youtube.music"
             val application = manifest.elements("application").first()
             for (w in ALL) {
                 application.appendChild("receiver") {

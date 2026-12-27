@@ -19,7 +19,7 @@ final class Layouts {
 
     static Card draw(String widget, float width, float height, float scale, Look look, Now now, Now.Covers covers) {
         Card c = new Card(width, height, scale, look, now, covers);
-        c.zone(OPEN, null, "Open YouTube Music", new RectF(0, 0, width, height));
+        c.zone(OPEN, null, "Open " + now.appName, new RectF(0, 0, width, height));
         float edge = Math.min(width, height) < 110 ? 10 : 12;
         RectF r = new RectF(edge, edge, width - edge, height - edge);
         switch (widget) {
@@ -305,7 +305,7 @@ final class Layouts {
     /** Covers to tap, with their names on them where there is room. */
     private static void picks(Card c, RectF r, List<Now.Item> items, int columns, int rows) {
         if (items.isEmpty()) {
-            note(c, r, "Open YouTube Music once to load your picks");
+            note(c, r, "Open " + c.now.appName + " once to load your picks");
             return;
         }
         columns = Math.min(columns, items.size());
@@ -325,8 +325,9 @@ final class Layouts {
         }
     }
 
-    /** What a tap on a pick says: the song and the playlist it is in. */
+    /** What a tap on a pick says: Spotify's media ID, or YouTube Music's song and playlist. */
     static String pick(Now.Item item) {
+        if (item.mediaId != null) return item.mediaId;
         return (item.video == null ? "" : item.video) + " " + (item.list == null ? "" : item.list);
     }
 
@@ -598,7 +599,7 @@ final class Layouts {
 
     private static void song(Card c, RectF r, float title, float artist, boolean centered) {
         boolean nothing = c.now.title == null;
-        lines(c, r, nothing ? "YouTube Music" : c.now.title, nothing ? "Tap play to start" : c.now.artist, title, artist, centered);
+        lines(c, r, nothing ? c.now.appName : c.now.title, nothing ? "Tap play to start" : c.now.artist, title, artist, centered);
     }
 
     /** A title with a lesser line below it, in the middle of the height; a long title takes two lines if it can. */

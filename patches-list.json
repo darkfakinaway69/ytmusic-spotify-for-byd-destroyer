@@ -114,10 +114,30 @@
     },
     {
       "name": "Music widgets",
-      "description": "Adds 11 home screen widgets to YouTube Music in the look of the BYD Destroyer apps' widgets: players, lyrics, up next, quick picks and a dashboard. Each one adapts to the size you give it. Lyrics need Morphe's Third-party lyrics patch.",
+      "description": "Adds 11 home screen widgets to YouTube Music and Spotify in the look of the BYD Destroyer apps' widgets: players, lyrics, up next, quick picks and a dashboard. Each one adapts to the size you give it. YouTube Music lyrics need Morphe's Third-party lyrics patch; Spotify uses its own lyrics.",
       "default": true,
       "category": null,
       "compatiblePackages": [
+        {
+          "packageName": "com.spotify.music",
+          "name": "Spotify",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#1DB954",
+          "signatures": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "9.2.14.22",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 24,
+              "description": null
+            }
+          ]
+        },
         {
           "packageName": "com.google.android.apps.youtube.music",
           "name": "YouTube Music",

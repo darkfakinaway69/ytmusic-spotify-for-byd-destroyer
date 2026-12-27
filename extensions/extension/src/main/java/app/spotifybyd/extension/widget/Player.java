@@ -20,15 +20,20 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 /**
- * YouTube Music's own player, as the widgets see it: what it plays ([now]), and their buttons. It connects to the app's
- * media browser service, like Android Auto does; that also starts the player when the app isn't running.
+ * The music app's own player (YouTube Music or Spotify), as the widgets see it: what it plays ([now]), and their
+ * buttons. It connects to the app's media browser service, like Android Auto does; that also starts the player when
+ * the app isn't running.
  */
 final class Player {
     private static final String LIKE = "thumbs_up_action", SHUFFLE = "shuffle_action", REPEAT = "loop_mode_action";
+    private static final int MOST_BROWSE_PICKS = 24, MOST_BROWSE_CATEGORIES = 3;
     private static final long RETRY_MS = 3_000, TAP_WAITS_MS = 15_000, COVER_WAIT_MS = 1_200, STARTS_WITHIN_MS = 3_500, STUCK_MS = 1_000;
 
     final Now now = new Now();
@@ -47,6 +52,8 @@ final class Player {
 
     private MediaMetadata metadata;
     private PlaybackState state;
+    private volatile Bundle extras;
+    private PlaybackState.CustomAction likeAction, shuffleAction, repeatAction;
     private List<MediaSession.QueueItem> queue = Collections.emptyList();
     /** The song in [now], when it began without a cover, and the song that was saved. */
     private String song;
@@ -116,12 +123,19 @@ final class Player {
     }
 
     private ComponentName service() {
+        if (MusicWidgets.spotify) {
+            return new ComponentName(context.getPackageName(), MusicWidgets.SPOTIFY_SERVICE);
+        }
         Intent i = new Intent("android.media.browse.MediaBrowserService").setPackage(context.getPackageName());
         List<ResolveInfo> found = context.getPackageManager().queryIntentServices(i, 0);
         for (ResolveInfo r : found) {
             if (r.serviceInfo != null) return new ComponentName(context.getPackageName(), r.serviceInfo.name);
         }
         return null;
+    }
+
+    Bundle extras() {
+        return extras;
     }
 
     private void connected(int mine, MediaSession.Token token) {
@@ -131,10 +145,12 @@ final class Player {
             controller.registerCallback(callback, work);
             metadata = controller.getMetadata();
             state = controller.getPlaybackState();
+            extras = controller.getExtras();
             queue(controller.getQueue());
             failures = 0;
             Log.i(MusicWidgets.TAG, "Connected to the player");
             read();
+            if (MusicWidgets.spotify && now.picks.isEmpty()) browsePicks(mine);
             if (waitingAction != null && MusicWidgets.now() - waitingSince < TAP_WAITS_MS) act(waitingAction, waitingValue);
             waitingAction = null;
         } catch (Throwable t) {
@@ -194,6 +210,12 @@ final class Player {
         public void onQueueChanged(List<MediaSession.QueueItem> q) {
             queue(q);
             read();
+        }
+
+        @Override
+        public void onExtrasChanged(Bundle e) {
+            extras = e;
+            changed.run();
         }
 
         @Override
@@ -274,10 +296,11 @@ final class Player {
         return s == null || s.length() == 0 ? null : s.toString();
     }
 
-    /** Like, shuffle and repeat: whether they are on shows in the names of their icons, in every language. */
+    /** Like, shuffle and repeat: YouTube Music's icon names, or Spotify's custom action names/words. */
     private void actions() {
         now.canLike = now.canShuffle = now.canRepeat = false;
-        if (state == null) return;
+        likeAction = shuffleAction = repeatAction = null;
+        if (state == null || state.getCustomActions() == null) return;
         for (PlaybackState.CustomAction a : state.getCustomActions()) {
             String icon = "";
             try {
@@ -288,18 +311,175 @@ final class Player {
                 case LIKE:
                     now.canLike = true;
                     now.liked = icon.contains("fill");
+                    likeAction = a;
                     break;
                 case SHUFFLE:
                     now.canShuffle = true;
                     now.shuffled = !icon.isEmpty() && !icon.endsWith("off");
+                    shuffleAction = a;
                     break;
                 case REPEAT:
                     now.canRepeat = true;
                     now.repeat = icon.isEmpty() || icon.endsWith("off") ? Now.REPEAT_OFF : icon.endsWith("one") ? Now.REPEAT_ONE : Now.REPEAT_ALL;
+                    repeatAction = a;
                     break;
                 default:
             }
         }
+        if (likeAction == null) {
+            likeAction = findAction(state,
+                    new String[]{"like", "thumb", "heart", "favorite", "favourite", "save", "star", "collection", "unlike"},
+                    new String[]{"dislike", "thumbs down", "thumb down", "unstar", "radio", "start"});
+            if (likeAction != null) {
+                now.canLike = true;
+                Boolean on = actionStateIn(likeAction, true);
+                if (on != null) now.liked = on;
+            }
+        }
+        if (shuffleAction == null) {
+            shuffleAction = findAction(state, new String[]{"shuffle"}, null);
+            if (shuffleAction != null) {
+                now.canShuffle = true;
+                Boolean on = actionStateIn(shuffleAction, false);
+                if (on != null) now.shuffled = on;
+            }
+        }
+        if (repeatAction == null) {
+            repeatAction = findAction(state, new String[]{"repeat", "loop"}, null);
+            if (repeatAction != null) {
+                now.canRepeat = true;
+                String n = actionName(repeatAction);
+                if (n.contains("one") || n.contains("track")) now.repeat = Now.REPEAT_ONE;
+                else {
+                    Boolean on = actionStateIn(repeatAction, false);
+                    if (on != null) now.repeat = on ? Now.REPEAT_ALL : Now.REPEAT_OFF;
+                }
+            }
+        }
+    }
+
+    private static PlaybackState.CustomAction findAction(PlaybackState s, String[] words, String[] not) {
+        for (PlaybackState.CustomAction a : s.getCustomActions()) {
+            CharSequence n = a.getName();
+            String text = actionWords(n == null ? "" : n.toString()) + actionWords(a.getAction());
+            boolean excluded = false;
+            if (not != null) for (String w : not) if (hasWord(text, w)) excluded = true;
+            if (excluded) continue;
+            for (String w : words) if (hasWord(text, w)) return a;
+        }
+        return null;
+    }
+
+    private static String actionWords(String s) {
+        if (s == null || s.isEmpty()) return " ";
+        String split = s.replaceAll("([a-z0-9])([A-Z])", "$1 $2").toLowerCase(Locale.ROOT);
+        StringBuilder b = new StringBuilder(" ");
+        for (String w : split.split("[^a-z0-9]+")) if (!w.isEmpty()) b.append(w).append(' ');
+        return b.toString();
+    }
+
+    private static boolean hasWord(String text, String word) {
+        if (text.contains(" " + word + " ")) return true;
+        if (word.indexOf(' ') >= 0) return false;
+        for (String end : new String[]{"s", "d", "ed", "red"}) if (text.contains(" " + word + end + " ")) return true;
+        return false;
+    }
+
+    private static String actionName(PlaybackState.CustomAction a) {
+        CharSequence n = a == null ? null : a.getName();
+        return n == null ? "" : n.toString().toLowerCase(Locale.ROOT);
+    }
+
+    private static Boolean actionStateIn(PlaybackState.CustomAction a, boolean like) {
+        String n = actionName(a);
+        if (like) {
+            if (n.contains("remove") || n.contains("unlike") || n.contains("undo") || n.contains("unsave")) return true;
+            if (n.contains("add") || n.startsWith("like") || n.startsWith("save")) return false;
+            if (n.contains("liked") || n.contains("saved")) return true;
+            return null;
+        }
+        boolean turn = n.contains("turn") || n.contains("enable") || n.contains("disable") || n.contains("switch");
+        if (turn) {
+            if (n.contains("disable") || n.contains(" off")) return true;
+            if (n.contains("enable") || n.contains(" on")) return false;
+            return null;
+        }
+        if (n.endsWith(" on") || n.contains(" on ") || n.endsWith(": on")) return true;
+        if (n.endsWith(" off") || n.contains(" off ") || n.endsWith(": off")) return false;
+        return null;
+    }
+
+    /** Spotify: reads quick picks from its MediaBrowser root (and up to a few top categories). */
+    private void browsePicks(int mine) {
+        MediaBrowser b = browser;
+        if (b == null) return;
+        main.post(() -> {
+            if (mine != generation || browser != b) return;
+            try {
+                String root = b.getRoot();
+                if (root == null) return;
+                List<Now.Item> found = new ArrayList<>();
+                Set<String> seen = new HashSet<>();
+                b.subscribe(root, new MediaBrowser.SubscriptionCallback() {
+                    @Override
+                    public void onChildrenLoaded(String parentId, List<MediaBrowser.MediaItem> children) {
+                        try {
+                            b.unsubscribe(parentId);
+                        } catch (Throwable ignored) {
+                        }
+                        if (mine != generation || children == null || children.isEmpty()) return;
+                        List<String> categories = new ArrayList<>();
+                        for (MediaBrowser.MediaItem item : children) {
+                            addPick(item, found, seen);
+                            if (item.isBrowsable() && item.getMediaId() != null && categories.size() < MOST_BROWSE_CATEGORIES) {
+                                categories.add(item.getMediaId());
+                            }
+                        }
+                        if (!found.isEmpty()) MusicWidgets.picks(new ArrayList<>(found), false);
+                        if (categories.isEmpty() || found.size() >= MOST_BROWSE_PICKS) return;
+                        for (String category : categories) {
+                            try {
+                                b.subscribe(category, new MediaBrowser.SubscriptionCallback() {
+                                    @Override
+                                    public void onChildrenLoaded(String id, List<MediaBrowser.MediaItem> items) {
+                                        try {
+                                            b.unsubscribe(id);
+                                        } catch (Throwable ignored) {
+                                        }
+                                        if (mine != generation || items == null) return;
+                                        int before = found.size();
+                                        for (MediaBrowser.MediaItem item : items) {
+                                            if (found.size() >= MOST_BROWSE_PICKS) break;
+                                            addPick(item, found, seen);
+                                        }
+                                        if (found.size() > before) MusicWidgets.picks(new ArrayList<>(found), false);
+                                    }
+                                });
+                            } catch (Throwable t) {
+                                Log.w(MusicWidgets.TAG, "Could not browse category " + category, t);
+                            }
+                        }
+                    }
+                });
+            } catch (Throwable t) {
+                Log.w(MusicWidgets.TAG, "Could not browse picks", t);
+            }
+        });
+    }
+
+    private static void addPick(MediaBrowser.MediaItem item, List<Now.Item> to, Set<String> seen) {
+        if (item == null || !item.isPlayable() || to.size() >= MOST_BROWSE_PICKS) return;
+        MediaDescription d = item.getDescription();
+        String id = item.getMediaId();
+        CharSequence title = d == null ? null : d.getTitle();
+        Uri art = d == null ? null : d.getIconUri();
+        if (id == null || title == null || title.length() == 0 || art == null || !seen.add(id)) return;
+        Now.Item pick = new Now.Item();
+        pick.title = title.toString();
+        pick.subtitle = d.getSubtitle() == null ? "" : d.getSubtitle().toString();
+        pick.art = art.toString();
+        pick.mediaId = id;
+        to.add(pick);
     }
 
     /** The queue after the song that plays. */
@@ -377,18 +557,26 @@ final class Player {
                     c.skipToPrevious();
                     break;
                 case Layouts.LIKE:
-                    c.sendCustomAction(LIKE, null);
+                    sendAction(c, likeAction, LIKE);
                     break;
                 case Layouts.SHUFFLE:
-                    c.sendCustomAction(SHUFFLE, null);
+                    sendAction(c, shuffleAction, SHUFFLE);
                     break;
                 case Layouts.REPEAT:
-                    c.sendCustomAction(REPEAT, null);
+                    sendAction(c, repeatAction, REPEAT);
                     break;
                 case Layouts.QUEUE:
                     jump(c, value);
                     break;
                 case Layouts.PICK: {
+                    if (value != null && value.startsWith("spotify:")) {
+                        try {
+                            c.playFromMediaId(value, null);
+                        } catch (Throwable ignored) {
+                            c.playFromUri(Uri.parse(value), null);
+                        }
+                        break;
+                    }
                     int space = value.indexOf(' ');
                     String video = value.substring(0, space), list = value.substring(space + 1);
                     Uri.Builder u = Uri.parse("https://music.youtube.com/watch").buildUpon();
@@ -402,6 +590,11 @@ final class Player {
         } catch (Throwable t) {
             Log.w(MusicWidgets.TAG, "The button " + action + " failed", t);
         }
+    }
+
+    private static void sendAction(MediaController.TransportControls c, PlaybackState.CustomAction action, String fallback) {
+        if (action != null) c.sendCustomAction(action.getAction(), action.getExtras());
+        else c.sendCustomAction(fallback, null);
     }
 
     private void play(MediaController.TransportControls c) {
