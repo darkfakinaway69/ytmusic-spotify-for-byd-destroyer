@@ -35,6 +35,6 @@ To update, patch again with the same package name and you stay signed in. For Sp
 
 ## Credits
 
-GPLv3: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The instrument cluster patch is my own work, made by studying my car's firmware and testing on the car. A small part of it, which follows the music player, uses code from [BYD Multi Patcher](https://github.com/AR-D-R/BYD-Multi-Patcher) by AR-D-R (MIT). The left-hand player comes from there too. Package name is based on [Morphe](https://github.com/MorpheApp/morphe-patches)'s Clone app.
+GPLv3: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The instrument cluster patch is my own work, made by studying my car's firmware and testing on the car. The left-hand player comes from [BYD Multi Patcher](https://github.com/AR-D-R/BYD-Multi-Patcher) by AR-D-R (MIT). Package name is based on [Morphe](https://github.com/MorpheApp/morphe-patches)'s Clone app.
 
 Not affiliated with Morphe, Google, Spotify or BYD. More apps and patches: [darkfakinaway69](https://github.com/darkfakinaway69).

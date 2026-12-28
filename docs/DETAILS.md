@@ -53,8 +53,7 @@ and sends BYD's `BYDAutoInstrumentDevice` these signals with `set(ids, value)`, 
 - With no source set, or with 26, the BYD Destroyer 05 showed nothing; 1, 7, 11 and 18 worked.
 - Each player lets in only the apps on its list, so the patch also lets the app itself in (Spotify as Waze, because it
   gives itself no player). The BYD instrument permissions are added to the manifest.
-- On a head unit without BYD's instrument API, nothing happens. Logcat tag `SpotifyBydCluster`. (The player part is
-  ported from BYD Multi Patcher; see NOTICE.)
+- On a head unit without BYD's instrument API, nothing happens. Logcat tag `SpotifyBydCluster`.
 
 ## Music widgets
 

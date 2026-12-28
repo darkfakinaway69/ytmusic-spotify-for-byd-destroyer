@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+Small maintenance update. Everything works as in 1.8.0, so there is no need to patch your apps again.
+
 ## 1.8.0
 
 ### New

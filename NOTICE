@@ -32,10 +32,7 @@ BYD Multi Patcher
 =================
 
 The left-hand player layout (extensions/extension/.../layout/PlayerLocation.java) is ported from BYD Multi Patcher
-(https://github.com/AR-D-R/BYD-Multi-Patcher). The instrument cluster relay
-(extensions/extension/.../cluster/ClusterRelay.java) is darkfakinaway69's own work, including everything it sends to the
-cluster, except for parts of the code that follows the music player and of its helpers, which are adapted from BYD Multi
-Patcher. BYD Multi Patcher is under the MIT License:
+(https://github.com/AR-D-R/BYD-Multi-Patcher), which is under the MIT License:
 
 MIT License
 
