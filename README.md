@@ -2,7 +2,7 @@
 
 [Morphe](https://morphe.software) patches for YouTube Music and Spotify on BYD head units.
 
-Instrument cluster only tested on a BYD Destroyer 05 (DiLink 3.0, Android 10). I'd like to support other cars too: if you try it on yours, [open an issue](https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer/issues/new) and tell me how it went.
+Instrument cluster only tested on a BYD Destroyer 05 (DiLink 3.0, Android 10). Other feature works fine with other models. I'd like to support other cars too: if you try it on yours, [open an issue](https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer/issues/new) and tell me how it went.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/darkfakinaway69)
 
