@@ -47,7 +47,7 @@ and sends BYD's `BYDAutoInstrumentDevice` these signals with `set(ids, value)`, 
   player stops while playing, the title is cleared.
 - The signals' numbers differ between cars, so they are read by name from the car's own `BYDAutoFeatureIds$Instrument`.
   A signal the car doesn't have is not sent.
-- BYD's `sendMusicName()`, `sendMusicSource()` and the others, used until 1.4.0, do nothing in firmware
+- BYD's `sendMusicName()`, `sendMusicSource()` and the others, used by the first versions, do nothing in firmware
   13.1.32.2608010.1: they first ask `MediaStateDelegate.isFocusOwner()`, which always answers false there, and still
   return 0. A returned 0 is therefore no proof that something was shown.
 - With no source set, or with 26, the BYD Destroyer 05 showed nothing; 1, 7, 11 and 18 worked.

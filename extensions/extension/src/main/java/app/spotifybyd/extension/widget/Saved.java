@@ -51,7 +51,7 @@ final class Saved {
                 item.video = o.optString("video", null);
                 item.list = o.optString("list", null);
                 item.mediaId = o.optString("mediaId", null);
-                // Until 1.8.1 Spotify's picks were saved without their media ID: a tap can't play those.
+                // Before the reset to 1.0.0 (old 1.8.1 and older) Spotify's picks were saved without their media ID: a tap can't play those.
                 if (item.mediaId == null && item.video == null && item.list == null) continue;
                 items.add(item);
             }

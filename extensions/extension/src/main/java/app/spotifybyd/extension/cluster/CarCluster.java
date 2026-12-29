@@ -19,7 +19,7 @@ import java.util.Map;
  * <p>
  * It uses set(ids, value) with BYD's INSTRUMENT_MUSIC_* signals, as BYD's own MediaController does and as was seen to
  * work on a BYD Destroyer 05 (firmware 13.1.32.2608010.1). Not BYD's sendMusicName() and its sisters, which the
- * versions before 1.4.0 used: they first ask MediaStateDelegate.isFocusOwner(), which is always false in that
+ * the first versions used: they first ask MediaStateDelegate.isFocusOwner(), which is always false in that
  * firmware, so they send nothing and still answer 0. An answer of 0 therefore proves nothing.
  */
 final class CarCluster {

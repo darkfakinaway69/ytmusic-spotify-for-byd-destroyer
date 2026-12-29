@@ -24,6 +24,8 @@ Instrument cluster only tested on a BYD Destroyer 05 (DiLink 3.0, Android 10). O
 2. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer`
 3. Patch the app and install it. Patch YouTube Music together with Morphe's own patches.
 
+**Patched before the reset to 1.0.0 (old versions up to 1.8.2)?** Patch your apps once more, or Morphe won't tell you about new updates.
+
 To update, patch again with the same package name and you stay signed in. For Spotify, use **Package name** or Morphe's Clone app, not both.
 
 ## App version
