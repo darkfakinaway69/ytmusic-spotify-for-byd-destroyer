@@ -10,7 +10,7 @@ Instrument cluster only tested on a BYD Destroyer 05 (DiLink 3.0, Android 10). O
 
 | Patch | What it does | YouTube Music | Spotify |
 |---|---|---|---|
-| Live card: Now playing support | Spotify lyrics in the [patched Google Maps](https://github.com/darkfakinaway69/google-maps-automotive-for-byd-destroyer) (1.5.3-dev.4 or newer shows the song without it) | Optional | For lyrics |
+| Live card: Now playing support | Song and lyrics in the [patched Google Maps](https://github.com/darkfakinaway69/google-maps-automotive-for-byd-destroyer), no ADB access needed | Yes | Yes |
 | Song on the BYD instrument cluster | Song title behind the steering wheel | Yes | Yes |
 | Music widgets | 11 home screen widgets | Yes | Yes |
 | Assistant autoplay | [BYD Destroyer Assistant](https://github.com/darkfakinaway69/BYD-Destroyer-Assistant) plays songs in the background | Yes | Yes |
