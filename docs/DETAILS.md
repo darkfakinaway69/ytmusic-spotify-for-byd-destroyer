@@ -113,7 +113,10 @@ song itself only for Google's own apps and opens the search for every other app.
 
 ## Live card: Now playing support
 
-For **Live card: Now playing** in Maps (google-maps-automotive-for-byd-destroyer). The same way as Assistant autoplay,
+For **Live card: Now playing** in Maps (google-maps-automotive-for-byd-destroyer). Since Maps' 1.5.3-dev.4 the card sees
+every music app's player by itself (Android's notification access) and finds YouTube Music's lyrics itself: this patch is
+needed for **Spotify's lyrics** only. On YouTube Music it is optional (the lyrics of Morphe's Third-party lyrics). It also
+serves an older Maps, and head units that don't give Maps that access. The same way as Assistant autoplay,
 a patched Maps (`*.android.apps.maps`, `*.android.apps.maps.automotive` or Google's own name) is let into Spotify's
 player as Waze, a navigation app on Spotify 9.2's list (it has no Google Maps). Lyrics: once Maps has connected,
 `SpotifyLyrics` asks Spotify's own lyrics service (`color-lyrics/v3/track/{trackId}`, made the way Spotify makes it)

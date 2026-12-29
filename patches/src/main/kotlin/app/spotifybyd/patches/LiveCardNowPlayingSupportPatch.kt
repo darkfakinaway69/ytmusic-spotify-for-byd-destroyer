@@ -19,6 +19,9 @@ import java.util.logging.Logger
 
 // Live card: Now playing support, for Spotify and YouTube Music: lets google-maps-automotive-for-byd-destroyer's
 // "Live card: Now playing" (in Maps) connect to the app's player and show its song, buttons and lyrics.
+// Since Maps' 1.5.3-dev.4 the card sees every player by itself (Android's notification access) and finds YouTube Music's
+// lyrics itself, so this is needed for Spotify's lyrics only. It also still serves an older Maps, and a head unit that
+// doesn't give Maps that access.
 // - YouTube Music: its player allowlist also accepts Maps, and the lyrics of Morphe's Third-party lyrics go into its
 //   media session's extras (youTubeMusicAllowsMaps in YouTubeMusic.kt; the extension's YouTubeMusicSupport).
 // - Spotify's player (SpotifyMediaBrowserService) answers only apps on its list, by package and certificate, each with
@@ -33,8 +36,9 @@ private val logger = Logger.getLogger("app.spotifybyd.patches.LiveCardNowPlaying
 @Suppress("unused")
 val liveCardNowPlayingSupportPatch = patch(
     name = "Live card: Now playing support",
-    description = "Lets Google Maps Automotive show the song and lyrics of Spotify or YouTube Music on its " +
-        "\"Live card: Now playing\" (google-maps-automotive-for-byd-destroyer). Nothing else changes in the music app.",
+    description = "Spotify: its lyrics on the \"Live card: Now playing\" of Google Maps Automotive " +
+        "(google-maps-automotive-for-byd-destroyer). YouTube Music: optional, for the lyrics of Morphe's Third-party lyrics. " +
+        "Also shows the song in a Maps that can't see other apps' players. Nothing else changes in the music app.",
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY, COMPATIBILITY_YOUTUBE_MUSIC)
     extendWith(EXTENSION)
