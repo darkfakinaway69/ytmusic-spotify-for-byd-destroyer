@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.2
+
+Patch **Spotify** again to get these fixes. YouTube Music is unchanged since `1.8.0`.
+
+### Fixed
+
+- **Quick picks and Music dashboard on Spotify:** tapping a playlist did nothing after Spotify was restarted. The picks are also refreshed now each time Spotify starts.
+- **Live card: Now playing support (Spotify):** a patched Maps that keeps Google's own package name can connect to Spotify 9.2 too. Not tried on a device yet.
+
+Coming from `1.5.1` or older? Patch both apps again: you also get the song title behind the steering wheel for YouTube Music and 11 home screen widgets.
+
 ## 1.8.1
 
 Small maintenance update. Everything works as in 1.8.0, so there is no need to patch your apps again.

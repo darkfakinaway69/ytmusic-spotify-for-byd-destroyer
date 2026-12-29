@@ -37,8 +37,8 @@ private const val SOURCE_SPOTIFY = 18
 @Suppress("unused")
 val instrumentClusterPatch = patch(
     name = "Song on the BYD instrument cluster",
-    description = "Shows the song Spotify or YouTube Music plays, play / pause and its progress on the BYD " +
-        "instrument cluster.",
+    description = "Shows the title of the song Spotify or YouTube Music plays on the BYD instrument cluster, behind " +
+        "the steering wheel.",
 ) {
     compatibleWith(COMPATIBILITY_SPOTIFY, COMPATIBILITY_YOUTUBE_MUSIC)
     extendWith(EXTENSION)
