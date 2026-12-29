@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1-dev.1 (2026-12-30)
+
+Test version. Works as 1.0.0: only the descriptions changed, so there is no need to patch again.
+
+- **Spotify - Live card:** Google Maps patches 1.5.3-dev.4 and newer show the song without this patch. It is needed for Spotify's lyrics only.
+- **YouTube Music - Live card:** optional now. Maps shows the song and YouTube Music's lyrics by itself.
+
 ## 1.0.0 (2026-12-29)
 
 The first real stable version. The versions before it (up to 1.8.2) were betas, and the version numbers start again here.
