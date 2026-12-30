@@ -1,25 +1,15 @@
 # Changelog
 
-## 1.0.1-dev.3 (2026-12-30)
+## 1.0.1 (2026-12-30)
 
-Test version. Patch YouTube Music and Spotify again to get it.
+Patch YouTube Music and Spotify again to get it.
 
 - **YouTube Music - Song on the BYD instrument cluster:** the cluster changes to the station when you switch to the radio.
-- **Spotify - Song on the BYD instrument cluster:** the same improvement.
-
-## 1.0.1-dev.2 (2026-12-30)
-
-Test version. Patch YouTube Music and Spotify again to get it.
-
 - **YouTube Music - Music widgets:** a better fit on phones and at small sizes, BYD Destroyer Launcher's colours on newer Android versions too, and a change between light and dark together with the phone.
+- **YouTube Music - Live card:** optional with Google Maps patches 1.5.3-dev.4 and newer. Keep it with 1.5.2 and older.
+- **Spotify - Song on the BYD instrument cluster:** the same improvement.
 - **Spotify - Music widgets:** the same improvements.
-
-## 1.0.1-dev.1 (2026-12-30)
-
-Test version. Works as 1.0.0: only the descriptions changed, so there is no need to patch again.
-
-- **Spotify - Live card:** Google Maps patches 1.5.3-dev.4 and newer show the song without this patch. It is needed for Spotify's lyrics only.
-- **YouTube Music - Live card:** optional now. Maps shows the song and YouTube Music's lyrics by itself.
+- **Spotify - Live card:** with Google Maps patches 1.5.3-dev.4 and newer, needed for Spotify's lyrics only. Keep it with 1.5.2 and older.
 
 ## 1.0.0 (2026-12-29)
 
