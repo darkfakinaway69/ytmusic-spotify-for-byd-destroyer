@@ -91,6 +91,11 @@ public final class SpotifyAutoplay {
         return (GOOGLE_APP.equals(name) || ASSISTANT.equals(name)) && uidIsAssistant(uid);
     }
 
+    /** Injection point (Spotify 8.9): the same, asked after Spotify's caller check said no. */
+    public static boolean trustedCaller(String name, int uid) {
+        return trusted(uid, name);
+    }
+
     private static Context context() {
         try {
             Object app = Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);

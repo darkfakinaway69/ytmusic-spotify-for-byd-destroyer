@@ -85,8 +85,13 @@ public final class ClusterRelay implements Handler.Callback {
      * Injection point: the start of Spotify's player caller check (user id, package). True for Spotify itself (this
      * relay): Spotify's list checks its original signature, which a patched app no longer has.
      */
-    public static boolean selfCaller(int uid) {
+    public static boolean trusted(int uid, String name) {
         return uid == Process.myUid();
+    }
+
+    /** Injection point (Spotify 8.9): the same, asked after Spotify's caller check said no. */
+    public static boolean trustedCaller(String name, int uid) {
+        return trusted(uid, name);
     }
 
     /**
@@ -124,7 +129,7 @@ public final class ClusterRelay implements Handler.Callback {
         return true;
     }
 
-    /** Spotify's own player service by its name, in any other app the first media browser service it has. */
+    /** Spotify 9.2's own player service by its name, in any other app the first media browser service it has. */
     private ComponentName findPlayer() {
         ComponentName spotify = new ComponentName(app, SPOTIFY_PLAYER);
         try {
