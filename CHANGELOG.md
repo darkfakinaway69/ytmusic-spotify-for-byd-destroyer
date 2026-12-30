@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1-dev.3 (2026-12-30)
+
+Test version. Patch YouTube Music and Spotify again to get it.
+
+- **YouTube Music - Song on the BYD instrument cluster:** the cluster changes to the station when you switch to the radio.
+- **Spotify - Song on the BYD instrument cluster:** the same improvement.
+
 ## 1.0.1-dev.2 (2026-12-30)
 
 Test version. Patch YouTube Music and Spotify again to get it.
