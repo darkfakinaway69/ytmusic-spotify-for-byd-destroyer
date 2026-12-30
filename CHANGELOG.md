@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1-dev.2 (2026-12-30)
+
+Test version. Patch YouTube Music and Spotify again to get it.
+
+- **YouTube Music - Music widgets:** a better fit on phones and at small sizes, BYD Destroyer Launcher's colours on newer Android versions too, and a change between light and dark together with the phone.
+- **Spotify - Music widgets:** the same improvements.
+
 ## 1.0.1-dev.1 (2026-12-30)
 
 Test version. Works as 1.0.0: only the descriptions changed, so there is no need to patch again.

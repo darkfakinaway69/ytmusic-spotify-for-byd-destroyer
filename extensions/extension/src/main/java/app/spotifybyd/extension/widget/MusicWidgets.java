@@ -13,6 +13,7 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -64,9 +65,11 @@ public final class MusicWidgets {
         final String kind;
         long mark, barMark;
         RectF bar;
-        boolean times, lyrics;
+        boolean times, lyrics, dark;
         float width, scale;
         Look look;
+        /** Its colours when day and night change, where Android can change them by itself; or null. */
+        Look other;
 
         Placed(int id, String kind) {
             this.id = id;
@@ -398,7 +401,8 @@ public final class MusicWidgets {
             p.barMark = mark;
             try {
                 RemoteViews v = new RemoteViews(context.getPackageName(), layout);
-                v.setImageViewBitmap(bar, Card.barPicture(now, p.bar, p.scale, p.times, p.look));
+                show(v, bar, Card.barPicture(now, p.bar, p.scale, p.times, p.look),
+                        p.other == null ? null : Card.barPicture(now, p.bar, p.scale, p.times, p.other), p.dark);
                 manager.partiallyUpdateAppWidget(p.id, v);
             } catch (Throwable t) {
                 Log.w(TAG, "Could not send the progress", t);
@@ -425,18 +429,24 @@ public final class MusicWidgets {
         boolean dark = (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         Look look = launcher.of(context, p.id, dark);
         Card card = Layouts.draw(p.kind, width, height, scale, look, player.now, images);
-        if (card.mark == p.mark) return;
+        // Android 11 and newer freeze the app while no music plays, so from Android 12 on it gets both pictures and
+        // changes them itself when day and night change.
+        Look other = Build.VERSION.SDK_INT >= 31 ? launcher.of(context, p.id, !dark) : null;
+        long mark = other == null ? card.mark : card.mark * 31 + other.hash();
+        if (mark == p.mark) return;
 
         RemoteViews v = new RemoteViews(context.getPackageName(), layout);
-        v.setInt(ground, "setColorFilter", look.frame);
-        v.setImageViewBitmap(picture, card.picture);
+        if (other == null) v.setInt(ground, "setColorFilter", look.frame);
+        else v.setColorInt(ground, "setColorFilter", dark ? other.frame : look.frame, dark ? look.frame : other.frame);
+        show(v, picture, card.picture, other == null ? null : Layouts.draw(p.kind, width, height, scale, other, player.now, images).picture, dark);
         int w = Math.round(width * density), h = Math.round(height * density);
         if (card.bar == null) {
             v.setViewVisibility(barPlace, View.GONE);
         } else {
             v.setViewVisibility(barPlace, View.VISIBLE);
             pad(v, barPlace, card.bar, density, w, h);
-            v.setImageViewBitmap(bar, Card.barPicture(player.now, card.bar, scale, card.times, look));
+            show(v, bar, Card.barPicture(player.now, card.bar, scale, card.times, look),
+                    other == null ? null : Card.barPicture(player.now, card.bar, scale, card.times, other), dark);
         }
         v.removeAllViews(zones);
         for (Card.Zone z : card.zones) {
@@ -451,13 +461,25 @@ public final class MusicWidgets {
             v.addView(zones, one);
         }
         manager.updateAppWidget(p.id, v);
-        p.mark = card.mark;
+        p.mark = mark;
         p.bar = card.bar;
         p.times = card.times;
         p.lyrics = card.usesLyrics;
         p.scale = scale;
         p.look = look;
+        p.other = other;
+        p.dark = dark;
         p.barMark = card.bar == null ? 0 : Card.barMark(player.now, card.bar, scale, card.times);
+    }
+
+    /** [other]: the same by night when it is day now, and the other way round; or null. */
+    private static void show(RemoteViews v, int view, Bitmap now, Bitmap other, boolean dark) {
+        if (other == null) {
+            v.setImageViewBitmap(view, now);
+        } else {
+            Icon a = Icon.createWithBitmap(now), b = Icon.createWithBitmap(other);
+            v.setIcon(view, "setImageIcon", dark ? b : a, dark ? a : b);
+        }
     }
 
     private static void pad(RemoteViews v, int view, RectF at, float density, int width, int height) {
