@@ -27,11 +27,13 @@ Instrument cluster only tested on a BYD Destroyer 05 (DiLink 3.0, Android 10). O
 | Package name | Installs next to another Spotify | | Yes |
 | Sign-in on head units | Skips sign-in steps that need Google services (experimental) | | Yes |
 
+**YouTube Music:** recommended together with the [official Morphe patches](https://github.com/MorpheApp/morphe-patches).
+
 ## Install
 
 1. Download one of the versions below from [APKMirror](https://www.apkmirror.com/).
 2. In Morphe Manager, add this patch source: `https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer`
-3. Patch the app and install it. Patch YouTube Music together with Morphe's own patches.
+3. Patch the app and install it. For YouTube Music, select the official Morphe patches too.
 
 **Patched before the reset to 1.0.0 (old versions up to 1.8.2)?** Patch your apps once more, or Morphe won't tell you about new updates.
 
