@@ -27,6 +27,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import app.spotifybyd.extension.SpotifyPlayer;
 import app.spotifybyd.extension.livecard.SpotifyLyrics;
 
 import java.util.ArrayList;
@@ -46,7 +47,6 @@ import java.util.Map;
  */
 public final class MusicWidgets {
     static final String TAG = "BydMusicWidgets";
-    static final String SPOTIFY_SERVICE = "com.spotify.mediabrowserservice.mediabrowserservice.SpotifyMediaBrowserService";
     private static final String CONNECT_AS = "com.waze";
     private static final String[] WIDGETS = {"SongStrip", "Player", "BigCover", "TallCover", "SongAndKeys", "LyricsAndKeys",
             "KaraokeBar", "UpNext", "PlayerAndUpNext", "QuickPicks", "Dashboard"};
@@ -58,6 +58,8 @@ public final class MusicWidgets {
     private static volatile MusicWidgets instance;
     private static volatile String self;
     static volatile boolean spotify;
+    /** Spotify's player service; null in YouTube Music. */
+    static volatile String spotifyService;
 
     /** A widget on the home screen, and what was sent for it last. */
     private static final class Placed {
@@ -115,22 +117,14 @@ public final class MusicWidgets {
     static void start(Context context) {
         if (instance != null || context == null) return;
         self = context.getPackageName();
-        spotify = isSpotifyApp(context);
+        spotifyService = SpotifyPlayer.service(context);
+        spotify = spotifyService != null;
         MusicWidgets w = new MusicWidgets(context);
         w.player.now.appName = spotify ? "Spotify" : "YouTube Music";
         instance = w;
         // Only after the app itself has started: this runs before its Application.onCreate(), and Morphe's classes, which
         // the lyrics come from, break for good (and YouTube Music with them) when they are touched before that.
         new Handler(Looper.getMainLooper()).post(() -> w.work.post(w::begin));
-    }
-
-    private static boolean isSpotifyApp(Context context) {
-        try {
-            Class.forName(SPOTIFY_SERVICE, false, context.getClassLoader());
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
     }
 
     /**
@@ -159,6 +153,11 @@ public final class MusicWidgets {
      */
     public static boolean trusted(int uid, String name) {
         return uid == Process.myUid();
+    }
+
+    /** Injection point (Spotify 8.9): the same, asked after Spotify's caller check said no. */
+    public static boolean trustedCaller(String name, int uid) {
+        return trusted(uid, name);
     }
 
     /**

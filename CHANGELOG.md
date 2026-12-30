@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 (2026-12-30)
+
+Patch Spotify again to get it.
+
+- **Spotify - Resume playback after restart:** new. The song plays on when you start the car again, if one was playing when you switched it off.
+- **Spotify - 8.9.76.538:** all Spotify patches now work with this version too, next to 9.2.14.22. Use the nodpi APK.
+- **Spotify - Assistant autoplay:** ask the BYD Destroyer Assistant for Spotify's DJ in 8.9.76.538 too.
+
 ## 1.0.1 (2026-12-30)
 
 Patch YouTube Music and Spotify again to get it.
