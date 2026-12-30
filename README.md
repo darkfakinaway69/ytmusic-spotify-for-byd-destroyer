@@ -42,7 +42,7 @@ To update, patch again with the same package name and you stay signed in. For Sp
 | App | Package | Version | Android |
 |---|---|---|---|
 | YouTube Music | `com.google.android.apps.youtube.music` | **9.35.54** (APK) | 8.0 or newer |
-| Spotify | `com.spotify.music` | **9.2.14.22** (APKM) | 7.0 or newer |
+| Spotify | `com.spotify.music` | **9.2.14.22** (APKM) or **8.9.76.538** (APK) | 7.0 or newer |
 
 ## Credits
 
