@@ -5,6 +5,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -151,9 +152,11 @@ internal fun spotifyLyrics() {
             return-object p0
         """
     } else {   // 8.9: the component makes the object that uses the service, which keeps it in a public field
+        // Another class also makes the service, as a plain Object. Which one comes first differs between the builds of
+        // the same Spotify version (APK and APKM).
         val (user, field) = users.firstNotNullOfOrNull { user ->
-            mutableClassDefBy(user.returnType).instanceFields
-                .singleOrNull { it.type == service && AccessFlags.PUBLIC.isSet(it.accessFlags) }?.let { user to it }
+            classDefByOrNull(user.returnType)?.instanceFields
+                ?.singleOrNull { it.type == service && AccessFlags.PUBLIC.isSet(it.accessFlags) }?.let { user to it }
         } ?: throw PatchException("Live card: no maker of Spotify's lyrics service")
         component = user.definingClass
         found = "from $user"

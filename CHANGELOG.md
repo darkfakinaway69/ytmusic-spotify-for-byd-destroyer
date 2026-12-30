@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2-dev.2 (2026-12-30)
+
+Patch Spotify again to get it.
+
+- **Spotify - Assistant autoplay:** ask the BYD Destroyer Assistant for the DJ in Spotify 8.9.76.538 too.
+- **Spotify - Live card and Music widgets:** work with more builds of Spotify 8.9.76.538 (APK and APKM).
+
 ## 1.0.2-dev.1 (2026-12-30)
 
 Patch Spotify again to get it.
