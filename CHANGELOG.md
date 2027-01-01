@@ -1,10 +1,11 @@
 # Changelog
 
-## 1.0.3-dev.1
+## 1.0.3 (2027-01-01)
 
-Test version. Patch YouTube Music and Spotify again to get it.
+Patch YouTube Music and Spotify again to get it.
 
-- **YouTube Music and Spotify - Music widgets:** play and pause show at once, wherever you pressed them.
+- **YouTube Music - Music widgets:** play and pause show at once, wherever you pressed them.
+- **Spotify - Music widgets:** the same improvement.
 
 ## 1.0.2 (2026-12-30)
 
