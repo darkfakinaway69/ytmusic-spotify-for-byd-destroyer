@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T10:42:54",
+  "created_at": "2027-01-02T06:04:15",
   "description": "Morphe patches for YouTube Music and Spotify on BYD head units.",
-  "download_url": "https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer/releases/download/v1.0.3/patches-1.0.3.mpp",
+  "download_url": "https://github.com/darkfakinaway69/ytmusic-spotify-for-byd-destroyer/releases/download/v1.0.4-dev.1/patches-1.0.4-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.0.3"
+  "version": "1.0.4-dev.1"
 }
