@@ -28,7 +28,15 @@ public final class ResumeService extends Service {
     private static volatile boolean running;
     private Resume resume;
 
-    // ---- What the patch calls from Spotify's own code ----
+    // ---- What the patch calls from the app's own code ----
+
+    /**
+     * Injection point (YouTube Music): the start of its player allowlist. True for YouTube Music itself, which this
+     * service asks as.
+     */
+    public static boolean allowCaller(Object caller) {
+        return caller != null && ownName != null && ownName.equals(caller.toString());
+    }
 
     /**
      * Injection point: the start of Spotify's onGetRoot (package, user id). Spotify gives no player to itself, so this

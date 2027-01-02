@@ -26,7 +26,7 @@ public final class WasPlaying {
     private static final String FILE = "byd_resume", KEY = "playing";
     private static final long PAUSE_COUNTS_MS = 3_000;
 
-    /** Spotify's media sessions, and whether each one plays. */
+    /** The app's media sessions, and whether each one plays. */
     private static final Map<MediaSession, Boolean> sessions = new WeakHashMap<>();
     private static final Runnable paused = () -> save(false);
     private static boolean playing, shuttingDown;
@@ -36,9 +36,8 @@ public final class WasPlaying {
     private WasPlaying() {
     }
 
-    /** Injection point: replaces Spotify's MediaSession.setPlaybackState calls. */
-    public static void setPlaybackState(MediaSession session, PlaybackState state) {
-        session.setPlaybackState(state);
+    /** Injection point: before each of the app's MediaSession.setPlaybackState calls. */
+    public static void playbackState(MediaSession session, PlaybackState state) {
         try {
             note(session, state == null ? PlaybackState.STATE_NONE : state.getState());
         } catch (Throwable t) {

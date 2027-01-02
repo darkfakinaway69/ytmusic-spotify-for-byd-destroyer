@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4-dev.1 (2027-01-02)
+
+Patch YouTube Music and Spotify again to get it.
+
+- **YouTube Music - Resume playback after restart:** new. The song plays on when you start the car again, if one was playing when you switched it off.
+- **Spotify - Hide Google Play services notification:** new. No more "Get Google Play services" notification on head units without them.
+
 ## 1.0.3 (2027-01-01)
 
 Patch YouTube Music and Spotify again to get it.

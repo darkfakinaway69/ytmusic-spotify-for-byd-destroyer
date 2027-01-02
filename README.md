@@ -22,10 +22,11 @@ Instrument cluster only tested on a BYD Destroyer 05 (DiLink 3.0, Android 10). O
 | Song on the BYD instrument cluster | Song title behind the steering wheel | Yes | Yes |
 | Music widgets | 11 home screen widgets | Yes | Yes |
 | Assistant autoplay | [BYD Destroyer Assistant](https://github.com/darkfakinaway69/BYD-Destroyer-Assistant) plays songs in the background | Yes | Yes |
-| Resume playback after restart | Plays on when you start the car again, if a song was playing | | Yes |
+| Resume playback after restart | Plays on when you start the car again, if a song was playing | Yes | Yes |
 | Player location | Player on the left or right | | Yes |
 | Package name | Installs next to another Spotify | | Yes |
 | Sign-in on head units | Skips sign-in steps that need Google services (experimental) | | Yes |
+| Hide Google Play services notification | No more "Get Google Play services" on head units without them | | Yes |
 
 **YouTube Music:** recommended together with the [official Morphe patches](https://github.com/MorpheApp/morphe-patches).
 
