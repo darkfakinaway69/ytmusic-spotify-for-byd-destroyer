@@ -44,12 +44,22 @@ final class Images implements Now.Covers {
     };
     private final Set<String> loading = new HashSet<>();
     private final Map<String, Long> failed = new HashMap<>();
+    /** Since {@link #lookAgain}: a cover was wanted that couldn't be loaded, so drawing again later may find it. */
+    private volatile boolean missing;
 
     /** [loaded] is called (on any thread) after a cover arrived. */
     Images(Context context, Runnable loaded) {
         this.context = context.getApplicationContext() == null ? context : context.getApplicationContext();
         folder = new File(context.getCacheDir(), "byd-widgets");
         this.loaded = loaded;
+    }
+
+    void lookAgain() {
+        missing = false;
+    }
+
+    boolean missing() {
+        return missing;
     }
 
     /** A picture the app keeps itself. */
@@ -70,6 +80,7 @@ final class Images implements Now.Covers {
         if (b != null) return b;
         synchronized (loading) {
             Long since = failed.get(address);
+            if (since != null) missing = true;
             if (since != null && SystemClock.elapsedRealtime() - since < RETRY_MS || !loading.add(address)) return null;
         }
         threads.execute(() -> {
@@ -86,7 +97,10 @@ final class Images implements Now.Covers {
             synchronized (loading) {
                 loading.remove(address);
                 if (ok) failed.remove(address);
-                else failed.put(address, SystemClock.elapsedRealtime());
+                else {
+                    failed.put(address, SystemClock.elapsedRealtime());
+                    missing = true;
+                }
             }
             if (ok) loaded.run();
         });

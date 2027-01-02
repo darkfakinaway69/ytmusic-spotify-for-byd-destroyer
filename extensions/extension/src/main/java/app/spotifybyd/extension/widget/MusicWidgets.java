@@ -98,8 +98,8 @@ public final class MusicWidgets {
 
     private final Runnable draw = this::draw;
     private final Runnable tick = this::tick;
-    /** The launcher's colours and covers that couldn't be loaded, again; nothing is sent when all is the same. */
-    private final Runnable again = this::drawAgain;
+    /** The player, the launcher's colours and covers that couldn't be loaded, again; nothing is even drawn when all is the same. */
+    private final Runnable again = this::lookAgain;
 
     private MusicWidgets(Context context) {
         this.context = context;
@@ -338,6 +338,7 @@ public final class MusicWidgets {
         if (!active) return;
         boolean lit = power.isInteractive();
         player.now.position = player.position();
+        images.lookAgain();
         player.findCover(images);
         long next = -1;
         if (anyLyrics()) next = readLyrics();
@@ -351,13 +352,24 @@ public final class MusicWidgets {
             }
         }
         again(next);
-        work.removeCallbacks(again);
-        if (lit) work.postDelayed(again, launcher.shares() ? LauncherLook.KEEP_MS : AGAIN_MS);
+        later();
     }
 
-    private void drawAgain() {
-        player.check();
-        draw();
+    /** Only with the screen on: when it comes on, all is drawn anyway. */
+    private void later() {
+        work.removeCallbacks(again);
+        if (active && power.isInteractive()) work.postDelayed(again, launcher.shares() ? Math.min(launcher.keeps(), AGAIN_MS) : AGAIN_MS);
+    }
+
+    /**
+     * Every widget used to be drawn here only to find that it looks the same, every 10 s on BYD Destroyer Launcher, also while
+     * nothing played (owner, 2027-01-02: nothing wasted).
+     */
+    private void lookAgain() {
+        if (!active) return;
+        player.check();   // draws by itself if the player says something else
+        if (launcher.shares() && launcher.changed(context) || images.missing()) draw();
+        else later();
     }
 
     private boolean anyLyrics() {

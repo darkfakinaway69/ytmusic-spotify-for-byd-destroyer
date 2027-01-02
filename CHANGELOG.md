@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.4-dev.2 (2027-01-02)
+
+Patch YouTube Music and Spotify again to get it.
+
+- **YouTube Music - Music widgets:** less work for the head unit. With BYD Destroyer Launcher 1.0.10.dev-1 or newer, a new color shows at once.
+- **YouTube Music - Live card:** less work for the head unit while the music is paused.
+- **YouTube Music - Song on the BYD instrument cluster:** less work for the head unit.
+- **Spotify - Music widgets:** the same improvements.
+- **Spotify - Live card:** the same improvement.
+- **Spotify - Song on the BYD instrument cluster:** the same improvement.
+
 ## 1.0.4-dev.1 (2027-01-02)
 
 Patch YouTube Music and Spotify again to get it.

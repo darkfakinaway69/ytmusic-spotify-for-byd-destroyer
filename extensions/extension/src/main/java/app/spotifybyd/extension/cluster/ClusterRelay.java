@@ -1,9 +1,14 @@
 package app.spotifybyd.extension.cluster;
 
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ResolveInfo;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.media.MediaMetadata;
 import android.media.browse.MediaBrowser;
 import android.media.session.MediaController;
@@ -13,6 +18,9 @@ import android.os.Looper;
 import android.os.Message;
 import android.os.Process;
 import android.util.Log;
+
+import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * "Song on the BYD instrument cluster": shows the song Spotify or YouTube Music plays, its state and its progress on
@@ -29,16 +37,20 @@ public final class ClusterRelay implements Handler.Callback {
     private static final String SPOTIFY_PLAYER =
             "com.spotify.mediabrowserservice.mediabrowserservice.SpotifyMediaBrowserService";
     private static final String CONNECT_AS = "com.waze";
-    /** Everything is sent again this often while a song plays: BYD's MediaController may write over it. */
-    private static final long BEAT_MS = 1_500L;
-    /** A pause is sent this many times, then the cluster is left to whatever plays next. */
-    private static final int PAUSE_SENDS = 2;
-    /** This many beats a playing song waits while the radio has the sound: it is about to be paused. */
-    private static final int RADIO_BEATS = 3;
+    /**
+     * A new song or state is sent a second time after this, in case BYD's own MediaController wrote over it at the same change. Then only its
+     * progress is sent: nothing but another music app or the radio takes the cluster (owner, 2027-01-02; before, all was sent again all the time).
+     */
+    private static final long AGAIN_MS = 1_500L;
+    private static final int SENDS = 2;
+    /** A playing song waits this many times {@link #AGAIN_MS} while the radio has the sound: it is about to be paused. */
+    private static final int RADIO_WAITS = 3;
+    /** The progress is sent at most this often (a short sound is over soon). */
+    private static final long PROGRESS_LEAST_MS = 1_000L;
     /** The wait before each new try after the player couldn't be reached; the last one is kept. */
     private static final int[] WAIT_SECONDS = {3, 6, 12, 24, 48, 60};
 
-    private static final int OPEN_PLAYER = 1, BEAT = 2;
+    private static final int OPEN_PLAYER = 1, AGAIN = 2, PROGRESS = 3, SOUND = 4;
 
     private static ClusterRelay instance;
 
@@ -50,13 +62,37 @@ public final class ClusterRelay implements Handler.Callback {
 
     /** The song on the cluster as far as this relay sent it, null when it shows none of ours. */
     private Song shown;
-    private int pausesSent;
-    private int beatsWaited;
+    private int pausesSent, playsSent;
+    private int waited;
+    private int musicPlayers = -1;
+    private Method ownerCall;
     private boolean ownerUnknown;
 
     private ClusterRelay(Context app) {
         this.app = app;
         car = new CarCluster(app, musicSource());
+        // Who takes the cluster from a song that plays on: another app's music, or the head unit's sleep.
+        ((AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).registerAudioPlaybackCallback(new AudioManager.AudioPlaybackCallback() {
+            @Override
+            public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> sounds) {
+                int music = 0;
+                for (AudioPlaybackConfiguration s : sounds) if (s.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA) music++;
+                if (music != musicPlayers) soundChanged();
+                musicPlayers = music;
+            }
+        }, main);
+        app.registerReceiver(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                soundChanged();
+            }
+        }, new IntentFilter(Intent.ACTION_SCREEN_ON));
+    }
+
+    private void soundChanged() {
+        if (shown == null || shown.state != Song.PLAYING) return;
+        main.removeMessages(SOUND);
+        main.sendEmptyMessageDelayed(SOUND, AGAIN_MS);
     }
 
     /** Starts the relay once per process (main thread). */
@@ -122,9 +158,10 @@ public final class ClusterRelay implements Handler.Callback {
             ComponentName player = findPlayer();
             if (player == null) Log.w(TAG, "No player (media browser service) in " + app.getPackageName());
             else (link = new Link()).open(player);
-        } else {
+        } else if (message.what == PROGRESS) {
+            tell(false);
+        } else if (message.what == AGAIN || shown != null && shown.state == Song.PLAYING) {
             tell(true);
-            main.sendEmptyMessageDelayed(BEAT, BEAT_MS);
         }
         return true;
     }
@@ -184,8 +221,7 @@ public final class ClusterRelay implements Handler.Callback {
             }
             Log.i(TAG, "Connected to the player");
             failedTries = 0;
-            main.removeMessages(BEAT);
-            main.sendEmptyMessage(BEAT);
+            tell(true);
         }
 
         /** Lets go of the player and tries again later: each time in a row it fails, after a longer wait. */
@@ -193,7 +229,8 @@ public final class ClusterRelay implements Handler.Callback {
             if (lost) return;
             lost = true;
             Log.w(TAG, "Player: " + why);
-            main.removeMessages(BEAT);
+            main.removeMessages(AGAIN);
+            main.removeMessages(PROGRESS);
             if (player != null) player.unregisterCallback(this);
             try {
                 if (door != null) door.disconnect();
@@ -225,13 +262,14 @@ public final class ClusterRelay implements Handler.Callback {
     // ---- When the cluster is told what (main thread) ----
 
     /**
-     * Tells the cluster what plays now. The players report the same song many times in a row, so between two [beat]s
-     * only a new title or a new state is sent.
+     * Tells the cluster what plays now. The players report the same song many times in a row: unless it is time to send it [again],
+     * only a new title, a new state or the progress is sent.
      * <p>
      * BYD's MediaController tells the cluster a radio station only once. Anything sent after it would stay there instead
      * of the station, so nothing is sent once another player has the sound.
      */
-    private void tell(boolean beat) {
+    private void tell(boolean again) {
+        main.removeMessages(PROGRESS);
         Song now = link == null || link.player == null ? null : Song.of(link.player, shown);
         if (now == null) return;
         switch (now.state) {
@@ -239,7 +277,7 @@ public final class ClusterRelay implements Handler.Callback {
                 takeAway();
                 return;
             case Song.PAUSED:
-                if (now.title == null || !beat && now.sameAs(shown)) return;
+                if (now.title == null || !again && now.sameAs(shown)) return;
                 // A song paused before anything played (the app just opened) doesn't take the cluster over.
                 if (shown == null) return;
                 String owner = soundOwner();
@@ -248,20 +286,43 @@ public final class ClusterRelay implements Handler.Callback {
                     return;
                 }
                 // Without knowing the owner, a second pause could come after the radio's station.
-                if (pausesSent >= (owner == null ? 1 : PAUSE_SENDS)) return;
+                if (pausesSent >= (owner == null ? 1 : SENDS)) return;
                 pausesSent++;
                 break;
             default:
-                if (now.title == null || !beat && now.sameAs(shown)) return;
-                if (!isRadio(soundOwner())) beatsWaited = 0;
-                else if (beatsWaited < RADIO_BEATS) {
-                    if (beat) beatsWaited++;
+                if (now.title == null) return;
+                boolean radio = isRadio(soundOwner());
+                if (!again && now.sameAs(shown)) {
+                    if (!radio && now.percent != shown.percent) {
+                        car.progress(now.percent);
+                        shown = now;
+                    }
+                    followProgress(now);
+                    return;
+                }
+                if (!radio) waited = 0;
+                else if (waited < RADIO_WAITS) {
+                    if (again) waited++;
+                    if (again || !main.hasMessages(AGAIN)) later();
                     return;
                 }
                 pausesSent = 0;
+                playsSent = now.sameAs(shown) ? playsSent + 1 : 1;
+                followProgress(now);
         }
         shown = now;
         car.show(now);
+        main.removeMessages(AGAIN);
+        if ((now.state == Song.PLAYING ? playsSent : pausesSent) < SENDS) later();
+    }
+
+    private void later() {
+        main.removeMessages(AGAIN);
+        main.sendEmptyMessageDelayed(AGAIN, AGAIN_MS);
+    }
+
+    private void followProgress(Song now) {
+        if (now.nextPercentMs >= 0) main.sendEmptyMessageDelayed(PROGRESS, Math.max(now.nextPercentMs, PROGRESS_LEAST_MS));
     }
 
     /** The player stopped. After a pause the cluster may already show something else, so it is cleared only from play. */
@@ -273,6 +334,7 @@ public final class ClusterRelay implements Handler.Callback {
     private void forget() {
         shown = null;
         pausesSent = 0;
+        main.removeMessages(AGAIN);
     }
 
     // ---- Who has the sound ----
@@ -283,8 +345,9 @@ public final class ClusterRelay implements Handler.Callback {
         try {
             // BYD's own addition to Android, which its MediaController uses for the same question.
             Object audio = app.getSystemService(Context.AUDIO_SERVICE);
-            Object owner = audio.getClass().getMethod("getCurrentAudioFocusPackage").invoke(audio);
-            return owner == null ? "" : owner.toString();
+            if (ownerCall == null) ownerCall = audio.getClass().getMethod("getCurrentAudioFocusPackage");
+            Object who = ownerCall.invoke(audio);
+            return who == null ? "" : who.toString();
         } catch (ReflectiveOperationException | RuntimeException e) {
             ownerUnknown = true;
             Log.i(TAG, "This head unit doesn't tell which app has the sound: " + e);

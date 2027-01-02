@@ -15,11 +15,14 @@ final class Song {
     final int state;
     /** 0-100, 0 when the length isn't known. */
     final int percent;
+    /** In how many ms the percent is one higher, -1 when it isn't going to be. */
+    final long nextPercentMs;
 
-    private Song(String title, int state, int percent) {
+    private Song(String title, int state, double percent, double perMs) {
         this.title = title;
         this.state = state;
-        this.percent = percent;
+        this.percent = (int) percent;
+        nextPercentMs = state != PLAYING || perMs <= 0 || percent >= 100 ? -1 : (long) Math.ceil((this.percent + 1 - percent) / perMs);
     }
 
     /**
@@ -46,7 +49,8 @@ final class Song {
         String title = text(about, MediaMetadata.METADATA_KEY_TITLE);
         if (title == null) title = text(about, MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
         if (title == null && before != null) title = before.title;
-        return new Song(title, state, about == null ? 0 : percent(playback, about.getLong(MediaMetadata.METADATA_KEY_DURATION)));
+        long length = about == null ? 0 : about.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        return new Song(title, state, percent(playback, length), length <= 0 ? 0 : 100.0 * playback.getPlaybackSpeed() / length);
     }
 
     boolean sameAs(Song other) {
@@ -59,13 +63,13 @@ final class Song {
     }
 
     /** How far the song is. The player says where it was at its last report; while playing, the time since then is added. */
-    private static int percent(PlaybackState playback, long length) {
+    private static double percent(PlaybackState playback, long length) {
         if (length <= 0) return 0;
         double at = Math.max(playback.getPosition(), 0);
         long reported = playback.getLastPositionUpdateTime();
         if (playback.getState() == PlaybackState.STATE_PLAYING && reported > 0) {
             at += Math.max(SystemClock.elapsedRealtime() - reported, 0) * (double) playback.getPlaybackSpeed();
         }
-        return (int) Math.min(Math.max(100 * at / length, 0), 100);
+        return Math.min(Math.max(100 * at / length, 0), 100);
     }
 }

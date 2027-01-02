@@ -82,6 +82,11 @@ final class CarCluster {
         });
     }
 
+    /** Only how far the song is: the rest is on the cluster already. */
+    void progress(int percent) {
+        sender.post(() -> send("INSTRUMENT_MUSIC_PLAYBACK_PROGRESS_SET", percent));
+    }
+
     /** Takes the song away. */
     void clear() {
         instead(() -> {
@@ -92,8 +97,12 @@ final class CarCluster {
 
     private void instead(Runnable signals) {
         sender.removeCallbacksAndMessages(null);
-        sender.post(() -> {
-            if (opened()) signals.run();
+        sender.post(new Runnable() {
+            @Override
+            public void run() {
+                if (opened()) signals.run();
+                else if (!refused) sender.postDelayed(this, TRY_AGAIN_MS);      // the car isn't ready yet: nobody else sends it again
+            }
         });
     }
 

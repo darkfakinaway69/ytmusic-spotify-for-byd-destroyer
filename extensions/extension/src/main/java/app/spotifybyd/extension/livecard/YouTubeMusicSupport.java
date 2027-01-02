@@ -1,9 +1,13 @@
 package app.spotifybyd.extension.livecard;
 
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
 import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.lang.reflect.Field;
@@ -44,9 +48,17 @@ public final class YouTubeMusicSupport {
     private static final String MORPHE_LYRICS = "app.morphe.extension.music.patches.lyrics.";
     private static final String MORPHE_SETTINGS = "app.morphe.extension.music.settings.Settings";
     private static final long MIN_MS = 50, SLOW_MS = 1000;
+    /** Nothing moves: paused, or a song without timed lyrics. The player's news ({@link #news}) wakes it at once; this is only in case. */
+    private static final long REST_MS = 10_000;
+    /** No player yet, which nobody tells of. */
+    private static final long NO_PLAYER_MS = 3_000;
+    /** After news Morphe still has to find the lyrics: every second for so long. */
+    private static final long NEWS_MS = 15_000;
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static volatile boolean running;
+    private static MediaController heard;
+    private static long newsAt;
     private static boolean reflected;
     private static Object manager;
     private static Method hasLyrics, synced, currentLine, rawTitle, rawArtist, mediaSession, isPlaying, position;
@@ -77,7 +89,7 @@ public final class YouTubeMusicSupport {
                     || name.endsWith(".android.apps.maps.automotive");
             if (maps && !running) {
                 running = true;
-                main.post(YouTubeMusicSupport::tick);
+                main.post(tick);
             }
             return maps;
         } catch (Throwable t) {
@@ -87,21 +99,63 @@ public final class YouTubeMusicSupport {
 
     // Lyrics into the session's extras.
 
+    private static final Runnable tick = YouTubeMusicSupport::tick;
+
+    /** Another song, played, paused, or jumped in the song. */
+    private static final MediaController.Callback news = new MediaController.Callback() {
+        @Override
+        public void onPlaybackStateChanged(PlaybackState s) {
+            wake();
+        }
+
+        @Override
+        public void onMetadataChanged(MediaMetadata m) {
+            wake();
+        }
+    };
+
+    private static void wake() {
+        newsAt = SystemClock.uptimeMillis();
+        main.removeCallbacks(tick);
+        main.post(tick);
+    }
+
+    private static void listen(MediaController now) {
+        if (heard != null && heard.getSessionToken().equals(now.getSessionToken())) return;
+        if (heard != null) heard.unregisterCallback(news);
+        heard = now;
+        now.registerCallback(news, main);
+        newsAt = SystemClock.uptimeMillis();
+    }
+
+    /** In how many ms to look again. [playing]: as Morphe says; [sounds]: as the player does. */
+    private static long next(String state, int index, boolean playing, boolean sounds) {
+        if (SYNCED.equals(state) && playing) return whenNext(index, positionMs);
+        boolean moves = SYNCED.equals(state) && sounds || LOADING.equals(state) && sounds;
+        return moves || SystemClock.uptimeMillis() - newsAt < NEWS_MS ? SLOW_MS : REST_MS;
+    }
+
     private static void tick() {
+        main.removeCallbacks(tick);
         long next = SLOW_MS;
         try {
             next = publish();
         } catch (Throwable t) {
             Log.w(TAG, "lyrics for Maps failed", t);
         }
-        main.postDelayed(YouTubeMusicSupport::tick, next);
+        main.postDelayed(tick, next);
     }
 
     /** Puts the lyrics state and line in the session's extras if they changed; returns when to look again. */
     private static long publish() throws Exception {
         reflect();
         MediaSession session = mediaSession == null ? null : (MediaSession) mediaSession.invoke(null);
-        if (session == null) return SLOW_MS;   // no song yet (or no Morphe lyrics patch: Maps sees no state)
+        if (session == null) return NO_PLAYER_MS;   // no song yet (or no Morphe lyrics patch: Maps sees no state)
+
+        MediaController player = session.getController();
+        listen(player);
+        PlaybackState playback = player.getPlaybackState();
+        boolean sounds = playback != null && playback.getState() == PlaybackState.STATE_PLAYING;
 
         String state, line = null, title = null, artist = null;
         boolean playing = false;
@@ -133,12 +187,12 @@ public final class YouTubeMusicSupport {
             }
         }
 
-        Bundle current = session.getController().getExtras();
+        Bundle current = player.getExtras();
         boolean ours = current != null && current.containsKey(KEY_STATE);
         if (!SYNCED.equals(state) && !UNSYNCED.equals(state)) clearLyrics();
         if (ours && state.equals(lastState) && Objects.equals(line, lastLine) && index == lastIndex
                 && Objects.equals(current.getString(KEY_LYRICS_ID), lyricsId())) {
-            return playing && SYNCED.equals(state) ? whenNext(index, positionMs) : SLOW_MS;
+            return next(state, index, playing, sounds);
         }
         Bundle extras = current == null ? new Bundle() : new Bundle(current);
         extras.putString(KEY_STATE, state);
@@ -153,7 +207,7 @@ public final class YouTubeMusicSupport {
         lastState = state;
         lastLine = line;
         lastIndex = index;
-        return playing && SYNCED.equals(state) ? whenNext(index, positionMs) : SLOW_MS;
+        return next(state, index, playing, sounds);
     }
 
     /**

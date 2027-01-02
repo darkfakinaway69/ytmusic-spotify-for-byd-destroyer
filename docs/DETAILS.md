@@ -45,9 +45,10 @@ and sends BYD's `BYDAutoInstrumentDevice` these signals with `set(ids, value)`, 
 | `INSTRUMENT_MUSIC_STATE_SET` | 1 play, 2 pause, 3 stop |
 | `INSTRUMENT_MUSIC_PLAYBACK_PROGRESS_SET` | 0-100 |
 
-- A new title or state is sent at once, and everything again every 1.5 seconds while a song plays, because BYD's own
-  MediaController may write over it. A pause is sent twice, then the cluster is left to whatever plays next. When the
-  player stops while playing, the title is cleared.
+- A new title or state is sent at once and once more 1.5 seconds later. After that only the progress is sent, each time
+  it is a percent further (at most once a second). Everything is sent again when another app's sound came or went, or the
+  screen came on: only another music app or the radio takes the cluster. After a pause it is left to whatever plays next.
+  When the player stops while playing, the title is cleared.
 - The signals' numbers differ between cars, so they are read by name from the car's own `BYDAutoFeatureIds$Instrument`.
   A signal the car doesn't have is not sent.
 - BYD's `sendMusicName()`, `sendMusicSource()` and the others, used by the first versions, do nothing in firmware
@@ -71,7 +72,7 @@ font to the app; `MusicWidgets` draws them in the music app's own process.
 - **Sizes:** each widget is drawn for the exact size the launcher reports. When it gets smaller, less important things
   go first (repeat and shuffle, like, the progress bar, previous); play stays, and no button gets smaller than 33 dp.
 - **Updates:** a widget is sent only when its picture changes. The progress bar is a small picture of its own, sent
-  every second while a song plays and the screen is on.
+  every second while a song plays and the screen is on. Otherwise the player's own news is waited for.
 - **Lyrics:** on YouTube Music, from Morphe's **Third-party lyrics**. On Spotify, from Spotify's own lyrics service
   via the shared `SpotifyLyrics` hook (idempotent if **Live card: Now playing support** is also selected). Without
   lyrics, the lyrics widgets show the song and the buttons only.
@@ -79,8 +80,8 @@ font to the app; `MusicWidgets` draws them in the music app's own process.
   On Spotify, playable items browsed from `SpotifyMediaBrowserService`'s root and top categories each time the widgets
   connect; they are kept for later too, with their media IDs. Covers are
   downloaded from the addresses the app gives and kept in the app's cache.
-- **Colours:** BYD Destroyer Launcher shares its colours for the widgets on its own home screen. In another launcher
-  the widgets use their own light and dark colours.
+- **Colours:** BYD Destroyer Launcher shares its colours for the widgets on its own home screen, and says when they
+  change. In another launcher the widgets use their own light and dark colours.
 - When a start fails (no internet yet), YouTube Music ignores **play** until a song is loaded again; a second tap then
   goes on with the next song of the queue.
 - Logcat tag `BydMusicWidgets`.
@@ -151,7 +152,8 @@ for the song playing and puts the lines and the line being sung into the extras 
 **YouTube Music.** Its player allowlist (`AllowlistManager.isAllowlistedForMediaBrowser`) also accepts the patched Maps
 (`YouTubeMusicSupport.allowCaller`): Google's Maps is on it by Google's signature, which a patched Maps no longer has.
 Once Maps connects, the lyrics Morphe's Third-party lyrics found and the line being sung go into YouTube Music's media
-session's extras, under the same keys, each time the line changes (checked once a second otherwise).
+session's extras, under the same keys, each time the line changes. Paused, or without timed
+lyrics, the player's news is waited for (and looked at every 10 seconds, in case).
 
 Each patch finds which app it is patching by Spotify's player (`OnGetRootFingerprint`). Both were in
 google-maps-automotive-for-byd-destroyer until its 1.2.8.

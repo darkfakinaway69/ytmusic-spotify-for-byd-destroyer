@@ -1,6 +1,7 @@
 package app.spotifybyd.extension.livecard;
 
 import android.media.MediaMetadata;
+import android.media.session.MediaController;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Bundle;
@@ -53,6 +54,8 @@ public final class SpotifyLyrics {
 
     private static final String TRACK = "spotify:track:";
     private static final long MIN_MS = 50, SLOW_MS = 1000, RETRY_MS = 30_000;
+    /** Nothing moves: paused, or no timed lyrics. Whatever changes that wakes it at once ({@link #wake}); this is only in case. */
+    private static final long REST_MS = 15_000;
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -67,6 +70,8 @@ public final class SpotifyLyrics {
 
     private static volatile boolean running;
     private static volatile MediaSession session;
+    /** The one {@link #news} listens to. */
+    private static MediaController heard;
     private static String title, artist;
 
     /** The song (track id) the lyrics are for, and its lyrics. Main thread. */
@@ -113,6 +118,7 @@ public final class SpotifyLyrics {
                     trackId = track;
                     if (running) load();
                 }
+                wake();
             });
         } catch (Throwable t) {
             Log.w(TAG, "Spotify lyrics: metadata", t);
@@ -154,7 +160,7 @@ public final class SpotifyLyrics {
         main.post(() -> {
             Log.i(TAG, "Spotify lyrics: on for Maps");
             load();
-            tick();
+            wake();
         });
     }
 
@@ -197,6 +203,7 @@ public final class SpotifyLyrics {
                 if (!success) {
                     state = NONE;
                     failedAt = SystemClock.uptimeMillis();
+                    wake();
                     return;
                 }
                 lines = l;
@@ -204,6 +211,7 @@ public final class SpotifyLyrics {
                 lyricsTrack = track;
                 lyricsCount++;
                 state = l == null ? NONE : synced(tm) ? SYNCED : UNSYNCED;
+                wake();
             });
         });
     }
@@ -301,26 +309,53 @@ public final class SpotifyLyrics {
 
     // Into the session's extras.
 
+    private static final Runnable tick = SpotifyLyrics::tick;
+
+    /** Something changed: looks now instead of at the next time (main thread). */
+    private static void wake() {
+        if (!running) return;
+        main.removeCallbacks(tick);
+        main.post(tick);
+    }
+
+    /** Played, paused, or jumped in the song. */
+    private static final MediaController.Callback news = new MediaController.Callback() {
+        @Override
+        public void onPlaybackStateChanged(PlaybackState s) {
+            wake();
+        }
+    };
+
+    private static void listen(MediaSession s) {
+        MediaController now = s.getController();
+        if (heard != null && heard.getSessionToken().equals(now.getSessionToken())) return;
+        if (heard != null) heard.unregisterCallback(news);
+        heard = now;
+        now.registerCallback(news, main);
+    }
+
     private static void tick() {
-        long next = SLOW_MS;
+        main.removeCallbacks(tick);
+        long next = REST_MS;
         try {
             next = publish();
         } catch (Throwable t) {
             Log.w(TAG, "Spotify lyrics: publish", t);
         }
-        main.postDelayed(SpotifyLyrics::tick, next);
+        main.postDelayed(tick, next);
     }
 
     private static long publish() {
         MediaSession s = session;
-        if (s == null) return SLOW_MS;
+        if (s == null) return REST_MS;
+        listen(s);
         if (NONE.equals(state) && failedAt != 0 && SystemClock.uptimeMillis() - failedAt > RETRY_MS) load();
 
         PlaybackState playback = s.getController().getPlaybackState();
         boolean playing = playback != null && playback.getState() == PlaybackState.STATE_PLAYING;
         long pos = position(playback);
         int index = SYNCED.equals(state) ? indexAt(pos) : -1;
-        long next = playing && SYNCED.equals(state) ? whenNext(index, pos) : SLOW_MS;
+        long next = playing && SYNCED.equals(state) ? whenNext(index, pos) : REST_MS;
         String line = index >= 0 && lines != null ? lines[index] : SYNCED.equals(state) ? "" : null;
 
         Bundle current = s.getController().getExtras();
